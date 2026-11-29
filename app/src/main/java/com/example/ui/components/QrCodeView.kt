@@ -1,8 +1,15 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,72 +19,236 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.DeckLinkTokens
+import com.example.ui.theme.Indigo400
+import com.example.ui.theme.Indigo600
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SmartAvatarBg
-import com.example.ui.theme.SmartBorder
-import com.example.ui.theme.SmartInkMuted
-import com.example.ui.theme.SmartSlateTitle
 
+/**
+ * Minimalist geometric DeckLink monogram mark (precision laptop-phone sync badge).
+ */
 @Composable
-fun SmartSectionHeaderWithLine(
-    title: String,
+fun DeckLinkBrandMark(
+    size: Dp = 32.dp,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
+    Surface(
+        shape = RoundedCornerShape(size * 0.28f),
+        color = Color(0xFF13131A),
+        border = BorderStroke(1.dp, if (palette.isDark) Color(0xFF2F2F3D) else Color(0xFF272734)),
+        modifier = modifier.size(size)
+    ) {
+        Canvas(modifier = Modifier.size(size)) {
+            val w = this.size.width
+            val h = this.size.height
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Indigo600.copy(alpha = 0.45f), Color.Transparent),
+                    center = Offset(w * 0.3f, h * 0.25f),
+                    radius = w * 0.85f
+                )
+            )
+            val stroke = Stroke(width = w * 0.085f, cap = StrokeCap.Round)
+            // Laptop screen frame
+            drawRoundRect(
+                color = Indigo400,
+                topLeft = Offset(w * 0.14f, h * 0.24f),
+                size = Size(w * 0.48f, h * 0.34f),
+                cornerRadius = CornerRadius(w * 0.07f, w * 0.07f),
+                style = stroke
+            )
+            // Laptop base line
+            drawLine(
+                color = PureWhite,
+                start = Offset(w * 0.09f, h * 0.67f),
+                end = Offset(w * 0.57f, h * 0.67f),
+                strokeWidth = w * 0.085f,
+                cap = StrokeCap.Round
+            )
+            // Phone overlapping frame
+            drawRoundRect(
+                color = Color(0xFF13131A),
+                topLeft = Offset(w * 0.56f, h * 0.32f),
+                size = Size(w * 0.30f, h * 0.48f),
+                cornerRadius = CornerRadius(w * 0.08f, w * 0.08f)
+            )
+            drawRoundRect(
+                color = PureWhite,
+                topLeft = Offset(w * 0.56f, h * 0.32f),
+                size = Size(w * 0.30f, h * 0.48f),
+                cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
+                style = stroke
+            )
+            // Live cyan/indigo node indicator
+            drawCircle(
+                color = Color(0xFF38BDF8),
+                radius = w * 0.055f,
+                center = Offset(w * 0.71f, h * 0.45f)
+            )
+        }
+    }
+}
+
+/**
+ * Calibrated uppercase monospace section divider label (Linear / Vercel style).
+ */
+@Composable
+fun StudioSectionHeader(
+    title: String,
+    trailing: String? = null,
+    modifier: Modifier = Modifier
+) {
+    val palette = DeckLinkTokens.palette
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = title,
-            color = SmartSlateTitle,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold
+            text = title.uppercase(),
+            color = palette.inkMuted,
+            fontFamily = JetBrainsMonoFontFamily,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.1.sp
         )
         Spacer(modifier = Modifier.width(12.dp))
         HorizontalDivider(
             modifier = Modifier.weight(1f),
             thickness = 1.dp,
-            color = SmartBorder
+            color = palette.border
+        )
+        if (!trailing.isNullOrBlank()) {
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = trailing,
+                color = palette.inkSecondary,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
+    }
+}
+
+/**
+ * Precision live/standby indicator dot with subtle pulse when active.
+ */
+@Composable
+fun StudioLiveDot(
+    active: Boolean,
+    activeColor: Color = DeckLinkTokens.palette.live,
+    size: Dp = 8.dp,
+    modifier: Modifier = Modifier
+) {
+    val palette = DeckLinkTokens.palette
+    if (!active) {
+        Box(
+            modifier = modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(palette.inkMuted.copy(alpha = 0.45f))
+        )
+        return
+    }
+    val transition = rememberInfiniteTransition(label = "live_dot")
+    val haloAlpha by transition.animateFloat(
+        initialValue = 0.45f,
+        targetValue = 0.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "halo_alpha"
+    )
+    Box(
+        modifier = modifier.size(size * 2f),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(size * 1.9f)
+                .clip(CircleShape)
+                .background(activeColor.copy(alpha = haloAlpha))
+        )
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(activeColor)
         )
     }
 }
 
 @Composable
-fun SmartProfileAvatarButton(
-    onClick: () -> Unit,
-    size: Dp = 40.dp,
+fun StudioStatusPill(
+    label: String,
+    active: Boolean,
+    accentMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
+    val bg = when {
+        active && accentMode -> palette.accentSoft
+        active -> palette.liveSoft
+        else -> palette.surfaceSubtle
+    }
+    val fg = when {
+        active && accentMode -> palette.accent
+        active -> palette.live
+        else -> palette.inkMuted
+    }
+    val borderColor = when {
+        active && accentMode -> palette.accent.copy(alpha = 0.35f)
+        active -> palette.live.copy(alpha = 0.35f)
+        else -> palette.border
+    }
     Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = SmartAvatarBg,
-        modifier = modifier.size(size)
+        shape = RoundedCornerShape(999.dp),
+        color = bg,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = Icons.Rounded.Person,
-                contentDescription = "Open navigation menu",
-                tint = SmartSlateTitle,
-                modifier = Modifier.size(size * 0.62f)
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(fg)
+            )
+            Text(
+                text = label,
+                color = fg,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.3.sp
             )
         }
     }
@@ -153,13 +324,11 @@ object QrCodeEncoder {
             }
         }
 
-        // Byte mode indicator (0100) + 8-bit length
         pushBits(0b0100, 4)
         pushBits(bytes.size, 8)
         for (b in bytes) {
             pushBits(b.toInt() and 0xFF, 8)
         }
-        // Terminator up to 4 bits
         val maxBits = DATA_CODEWORDS * 8
         val term = minOf(4, maxBits - bits.size)
         pushBits(0, term)
@@ -215,7 +384,6 @@ object QrCodeEncoder {
         drawFinder(0, SIZE - 7)
         drawFinder(SIZE - 7, 0)
 
-        // Alignment pattern at (22, 22) for Version 3
         for (dr in -2..2) {
             for (dc in -2..2) {
                 val dark = maxOf(kotlin.math.abs(dr), kotlin.math.abs(dc)) != 1
@@ -223,17 +391,14 @@ object QrCodeEncoder {
             }
         }
 
-        // Timing patterns
         for (idx in 8 until SIZE - 8) {
             val dark = (idx % 2 == 0)
             if (!isFunction[6][idx]) setFunc(6, idx, dark)
             if (!isFunction[idx][6]) setFunc(idx, 6, dark)
         }
 
-        // Dark module
         setFunc(SIZE - 8, 8, true)
 
-        // Reserve & write format info (EC-L, Mask 0)
         for (k in 0..5) setFunc(8, k, ((FORMAT_L_MASK0 ushr (14 - k)) and 1) == 1)
         setFunc(8, 7, ((FORMAT_L_MASK0 ushr 8) and 1) == 1)
         setFunc(8, 8, ((FORMAT_L_MASK0 ushr 7) and 1) == 1)
@@ -243,7 +408,6 @@ object QrCodeEncoder {
         for (k in 0..6) setFunc(SIZE - 1 - k, 8, ((FORMAT_L_MASK0 ushr (14 - k)) and 1) == 1)
         for (k in 0..7) setFunc(8, SIZE - 8 + k, ((FORMAT_L_MASK0 ushr (7 - k)) and 1) == 1)
 
-        // Place data + ECC bits with Mask 0: (r + c) % 2 == 0
         var bitIndex = 0
         val totalBits = allCodewords.size * 8
         var col = SIZE - 1
@@ -275,21 +439,22 @@ object QrCodeEncoder {
 @Composable
 fun ScannableQrCodeCard(
     content: String,
-    size: Dp = 200.dp,
+    size: Dp = 188.dp,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
     val matrix = remember(content) { QrCodeEncoder.encode(content) }
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         color = PureWhite,
-        border = BorderStroke(1.dp, SmartBorder),
+        border = BorderStroke(1.dp, palette.borderStrong),
         modifier = modifier
     ) {
         Box(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(14.dp)
                 .background(PureWhite)
-                .clip(RoundedCornerShape(8.dp)),
+                .clip(RoundedCornerShape(6.dp)),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.size(size)) {

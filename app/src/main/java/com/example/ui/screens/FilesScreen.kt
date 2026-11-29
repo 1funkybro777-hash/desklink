@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -28,10 +30,12 @@ import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Menu
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,23 +53,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.VaultFileItem
 import com.example.ui.DeckLinkUiState
-import com.example.ui.components.SmartProfileAvatarButton
-import com.example.ui.theme.SmartBlue
-import com.example.ui.theme.SmartBlueLight
-import com.example.ui.theme.SmartBlueTint
-import com.example.ui.theme.SmartBorder
-import com.example.ui.theme.SmartCanvas
-import com.example.ui.theme.SmartInk
-import com.example.ui.theme.SmartInkMuted
-import com.example.ui.theme.SmartSearchPill
-import com.example.ui.theme.SmartSlateTitle
-import com.example.ui.theme.SmartSurfaceElevated
+import com.example.ui.components.StudioSectionHeader
+import com.example.ui.theme.DeckLinkTokens
+import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.SpaceGroteskFontFamily
 
 @Composable
 fun FilesScreen(
@@ -80,8 +76,11 @@ fun FilesScreen(
     onTogglePhoneAudio: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
     var searchQuery by remember { mutableStateOf("") }
     var activeFilter by remember { mutableStateOf<String?>(null) }
+
+    val totalVaultBytes = remember(state.vaultFiles) { state.vaultFiles.sumOf { it.sizeBytes } }
 
     val filteredFiles = remember(searchQuery, activeFilter, state.vaultFiles) {
         val q = searchQuery.trim().lowercase()
@@ -109,59 +108,73 @@ fun FilesScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SmartCanvas),
+            .background(palette.canvas),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 600.dp),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Top Row: Avatar Circle + Pill Search Bar (Exact match to Photo 3)
+            // Top Bar: Menu + Command Search Bar
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    SmartProfileAvatarButton(
+                    Surface(
                         onClick = onOpenDrawer,
-                        size = 42.dp,
-                        modifier = Modifier.testTag("files_avatar_drawer_button")
-                    )
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .size(46.dp)
+                            .testTag("files_avatar_drawer_button")
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Outlined.Menu,
+                                contentDescription = "Open menu",
+                                tint = palette.ink,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
 
                     Surface(
-                        shape = RoundedCornerShape(28.dp),
-                        color = SmartSearchPill,
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
+                            .height(46.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(horizontal = 16.dp),
+                                .padding(horizontal = 14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
                                 contentDescription = "Search",
-                                tint = SmartInkMuted,
-                                modifier = Modifier.size(21.dp)
+                                tint = palette.inkMuted,
+                                modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                                 if (searchQuery.isEmpty()) {
-                                    Text("Search", color = SmartInkMuted, fontSize = 15.sp)
+                                    Text("Search apps or vault files...", color = palette.inkMuted, fontSize = 14.sp)
                                 }
                                 BasicTextField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
                                     singleLine = true,
-                                    textStyle = TextStyle(color = SmartInk, fontSize = 15.sp),
-                                    cursorBrush = SolidColor(SmartBlue),
+                                    textStyle = TextStyle(color = palette.ink, fontSize = 14.sp),
+                                    cursorBrush = SolidColor(palette.accent),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("files_search_input")
@@ -175,8 +188,8 @@ fun FilesScreen(
                                     Icon(
                                         imageVector = Icons.Outlined.Close,
                                         contentDescription = "Clear search",
-                                        tint = SmartInkMuted,
-                                        modifier = Modifier.size(18.dp)
+                                        tint = palette.inkMuted,
+                                        modifier = Modifier.size(16.dp)
                                     )
                                 }
                             }
@@ -185,41 +198,47 @@ fun FilesScreen(
                 }
             }
 
-            // Live Search Results (when user types in Search bar)
+            // Live Search Results
             if (searchQuery.isNotBlank()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "Search results (${matchedApps.size + filteredFiles.size})",
-                            color = SmartSlateTitle,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
+                        StudioSectionHeader(
+                            title = "Search Results",
+                            trailing = "${matchedApps.size + filteredFiles.size}"
                         )
                         if (matchedApps.isEmpty() && filteredFiles.isEmpty()) {
-                            Text(
-                                text = "No matching apps or shared files found.",
-                                color = SmartInkMuted,
-                                fontSize = 13.sp
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = palette.surface,
+                                border = BorderStroke(1.dp, palette.border),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "No matching apps or shared vault files.",
+                                    color = palette.inkMuted,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
                         } else {
                             matchedApps.forEach { app ->
                                 Surface(
                                     onClick = { onLaunchApp(app.packageName, app.label) },
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = SmartSurfaceElevated,
-                                    border = BorderStroke(1.dp, SmartBorder),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = palette.surface,
+                                    border = BorderStroke(1.dp, palette.border),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
-                                            Text(app.label, color = SmartInk, fontWeight = FontWeight.SemiBold)
-                                            Text("Phone app", color = SmartInkMuted, fontSize = 12.sp)
+                                            Text(app.label, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                            Text("INSTALLED APP", color = palette.inkMuted, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp)
                                         }
-                                        Text("Open", color = SmartBlue, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                        Text("Launch", color = palette.accent, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                                     }
                                 }
                             }
@@ -235,200 +254,226 @@ fun FilesScreen(
                 }
             }
 
-            // Top 2 Side-by-Side Featured Outlined Cards: Recent files | Gallery (Exact match to Photo 3)
+            // Vault Header + Quick Import Bento Pair
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom
                 ) {
-                    FeaturedFilesCard(
-                        icon = Icons.Outlined.FolderCopy,
-                        title = "Recent files",
-                        subtitle = "View recent files from all devices",
-                        isActive = activeFilter == "Recent",
-                        onClick = {
-                            if (state.vaultFiles.isEmpty()) {
-                                onPickDocumentForVault()
-                            } else {
-                                activeFilter = if (activeFilter == "Recent") null else "Recent"
-                            }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("files_recent_card")
-                    )
+                    Column {
+                        Text(
+                            text = "File Vault",
+                            color = palette.ink,
+                            fontFamily = SpaceGroteskFontFamily,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp
+                        )
+                        Text(
+                            text = "${state.vaultFiles.size} files · ${formatFileSize(totalVaultBytes)} · Unlimited LAN speed",
+                            color = palette.inkMuted,
+                            fontFamily = JetBrainsMonoFontFamily,
+                            fontSize = 11.sp
+                        )
+                    }
 
-                    FeaturedFilesCard(
+                    Surface(
+                        onClick = onOpenAddDevices,
+                        shape = RoundedCornerShape(10.dp),
+                        color = palette.accentSoft,
+                        border = BorderStroke(1.dp, palette.accent.copy(alpha = 0.35f)),
+                        modifier = Modifier.testTag("files_add_device_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(Icons.Outlined.Add, contentDescription = null, tint = palette.accent, modifier = Modifier.size(15.dp))
+                            Text("Pair PC", color = palette.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    VaultActionCard(
                         icon = Icons.Outlined.PhotoLibrary,
-                        title = "Gallery",
-                        subtitle = "Access photos from all devices",
-                        isActive = activeFilter == "Images",
+                        title = "Add Media",
+                        subtitle = "Photos & videos",
                         onClick = onPickMediaForVault,
                         modifier = Modifier
                             .weight(1f)
                             .testTag("files_gallery_card")
                     )
+                    VaultActionCard(
+                        icon = Icons.Outlined.UploadFile,
+                        title = "Add Files",
+                        subtitle = "Any doc or archive",
+                        onClick = onPickDocumentForVault,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("files_recent_card")
+                    )
                 }
             }
 
-            // "Files" Section Header + "+ Add a device" Outlined Pill Card (Exact match to Photo 3)
+            // Filter Pills
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Files",
-                            color = SmartInk,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        if (activeFilter != null) {
-                            Surface(
-                                onClick = { activeFilter = null },
-                                shape = RoundedCornerShape(999.dp),
-                                color = SmartBlueTint
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(null to "All", "Images" to "Images", "Video" to "Video", "Documents" to "Docs", "Audio" to "Audio").forEach { (key, label) ->
+                        val selected = activeFilter == key
+                        Surface(
+                            onClick = { activeFilter = key },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (selected) palette.accentSoft else palette.surface,
+                            border = BorderStroke(1.dp, if (selected) palette.accent else palette.border)
+                        ) {
+                            Text(
+                                text = label,
+                                color = if (selected) palette.accent else palette.inkSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Vault Files List or Clean Empty State
+            if (searchQuery.isBlank()) {
+                item {
+                    StudioSectionHeader(
+                        title = "Shared Vault",
+                        trailing = "${filteredFiles.size} ITEMS"
+                    )
+                }
+
+                if (filteredFiles.isEmpty()) {
+                    item {
+                        Surface(
+                            onClick = onPickDocumentForVault,
+                            shape = RoundedCornerShape(16.dp),
+                            color = palette.surface,
+                            border = BorderStroke(1.dp, palette.border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp, vertical = 28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = palette.surfaceSubtle,
+                                    modifier = Modifier.size(44.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.FolderCopy,
+                                            contentDescription = null,
+                                            tint = palette.inkMuted,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                    }
+                                }
                                 Text(
-                                    text = "$activeFilter ×",
-                                    color = SmartBlue,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                    text = if (activeFilter != null) "No $activeFilter files in Vault" else "Vault is empty",
+                                    color = palette.ink,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    text = "Import files here or drag-and-drop unlimited files from your laptop browser.",
+                                    color = palette.inkMuted,
+                                    fontSize = 12.sp
                                 )
                             }
                         }
                     }
-
-                    Surface(
-                        onClick = onOpenAddDevices,
-                        shape = RoundedCornerShape(20.dp),
-                        color = SmartCanvas,
-                        border = BorderStroke(1.dp, SmartBorder),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(66.dp)
-                            .testTag("files_add_device_button")
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Add,
-                                contentDescription = null,
-                                tint = SmartBlue,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Add a device",
-                                color = SmartBlue,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                } else {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            filteredFiles.forEach { file ->
+                                VaultFileRowCard(
+                                    file = file,
+                                    onShare = { onShareVaultFile(file.relativePath) },
+                                    onDelete = { onDeleteVaultFile(file.relativePath) }
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Shared Vault Files List (shown whenever files exist in Vault)
-            if (filteredFiles.isNotEmpty() && searchQuery.isBlank()) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Shared vault (${filteredFiles.size})",
-                                color = SmartSlateTitle,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = "+ Add file",
-                                color = SmartBlue,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier
-                                    .clickable { onPickDocumentForVault() }
-                                    .padding(4.dp)
-                            )
-                        }
-                        filteredFiles.forEach { file ->
-                            VaultFileRowCard(
-                                file = file,
-                                onShare = { onShareVaultFile(file.relativePath) },
-                                onDelete = { onDeleteVaultFile(file.relativePath) }
-                            )
-                        }
-                    }
-                }
-            }
-
-            // "Shortcuts" Section Header + Unified Outlined List Card (Exact match to Photo 3)
+            // Quick Categories
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "Shortcuts",
-                        color = SmartInk,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                StudioSectionHeader(title = "Quick Shortcuts")
+            }
 
-                    Surface(
-                        shape = RoundedCornerShape(22.dp),
-                        color = SmartCanvas,
-                        border = BorderStroke(1.dp, SmartBorder),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            ShortcutRowItem(
-                                icon = Icons.Outlined.Image,
-                                label = "Images",
-                                trailingText = state.vaultFiles.count { it.mimeType.startsWith("image/") }
-                                    .takeIf { it > 0 }?.toString(),
-                                onClick = onPickMediaForVault,
-                                testTag = "shortcut_images"
-                            )
-                            ShortcutRowItem(
-                                icon = Icons.Outlined.Slideshow,
-                                label = "Video",
-                                trailingText = state.vaultFiles.count { it.mimeType.startsWith("video/") }
-                                    .takeIf { it > 0 }?.toString(),
-                                onClick = onPickMediaForVault,
-                                testTag = "shortcut_video"
-                            )
-                            ShortcutRowItem(
-                                icon = Icons.Outlined.Description,
-                                label = "Documents",
-                                trailingText = null,
-                                onClick = onPickDocumentForVault,
-                                testTag = "shortcut_documents"
-                            )
-                            ShortcutRowItem(
-                                icon = Icons.Outlined.AudioFile,
-                                label = "Audio",
-                                trailingText = if (state.readiness.audioForwardingActive) "Live" else null,
-                                onClick = onTogglePhoneAudio,
-                                testTag = "shortcut_audio"
-                            )
-                            ShortcutRowItem(
-                                icon = Icons.Outlined.Download,
-                                label = "Downloads",
-                                trailingText = state.vaultFiles.size.takeIf { it > 0 }?.toString(),
-                                onClick = {
-                                    if (state.vaultFiles.isEmpty()) onPickDocumentForVault()
-                                    else activeFilter = null
-                                },
-                                testTag = "shortcut_downloads"
-                            )
-                        }
+            item {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.surface,
+                    border = BorderStroke(1.dp, palette.border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        ShortcutRowItem(
+                            icon = Icons.Outlined.Image,
+                            label = "Import Images",
+                            trailingText = state.vaultFiles.count { it.mimeType.startsWith("image/") }.takeIf { it > 0 }?.toString(),
+                            onClick = onPickMediaForVault,
+                            testTag = "shortcut_images"
+                        )
+                        HorizontalDivider(color = palette.border)
+                        ShortcutRowItem(
+                            icon = Icons.Outlined.Slideshow,
+                            label = "Import Video",
+                            trailingText = state.vaultFiles.count { it.mimeType.startsWith("video/") }.takeIf { it > 0 }?.toString(),
+                            onClick = onPickMediaForVault,
+                            testTag = "shortcut_video"
+                        )
+                        HorizontalDivider(color = palette.border)
+                        ShortcutRowItem(
+                            icon = Icons.Outlined.Description,
+                            label = "Import Documents",
+                            trailingText = null,
+                            onClick = onPickDocumentForVault,
+                            testTag = "shortcut_documents"
+                        )
+                        HorizontalDivider(color = palette.border)
+                        ShortcutRowItem(
+                            icon = Icons.Outlined.AudioFile,
+                            label = "Live Phone Audio Stream",
+                            trailingText = if (state.readiness.audioForwardingActive) "LIVE" else null,
+                            onClick = onTogglePhoneAudio,
+                            testTag = "shortcut_audio"
+                        )
+                        HorizontalDivider(color = palette.border)
+                        ShortcutRowItem(
+                            icon = Icons.Outlined.Download,
+                            label = "All Vault Downloads",
+                            trailingText = state.vaultFiles.size.takeIf { it > 0 }?.toString(),
+                            onClick = {
+                                if (state.vaultFiles.isEmpty()) onPickDocumentForVault()
+                                else activeFilter = null
+                            },
+                            testTag = "shortcut_downloads"
+                        )
                     }
                 }
             }
@@ -437,60 +482,46 @@ fun FilesScreen(
 }
 
 @Composable
-private fun FeaturedFilesCard(
+private fun VaultActionCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
-    isActive: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(22.dp),
-        color = if (isActive) SmartBlueTint else SmartCanvas,
-        border = BorderStroke(1.dp, if (isActive) SmartBlue else SmartBorder),
-        modifier = modifier.height(172.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = modifier.height(92.dp)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp, vertical = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = SmartBlueTint,
-                modifier = Modifier.size(54.dp)
+                shape = RoundedCornerShape(10.dp),
+                color = palette.accentSoft,
+                modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
-                        tint = SmartBlueLight,
-                        modifier = Modifier.size(30.dp)
+                        tint = palette.accent,
+                        modifier = Modifier.size(19.dp)
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(14.dp))
-            Text(
-                text = title,
-                color = SmartSlateTitle,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = subtitle,
-                color = SmartInkMuted,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = palette.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(subtitle, color = palette.inkMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }
@@ -503,33 +534,35 @@ private fun ShortcutRowItem(
     onClick: () -> Unit,
     testTag: String
 ) {
+    val palette = DeckLinkTokens.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = SmartInkMuted,
-            modifier = Modifier.size(22.dp)
+            tint = palette.inkMuted,
+            modifier = Modifier.size(19.dp)
         )
-        Spacer(modifier = Modifier.width(18.dp))
+        Spacer(modifier = Modifier.width(14.dp))
         Text(
             text = label,
-            color = SmartInk,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Normal,
+            color = palette.ink,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         if (!trailingText.isNullOrBlank()) {
             Text(
                 text = trailingText,
-                color = SmartBlue,
-                fontSize = 13.sp,
+                color = palette.accent,
+                fontFamily = JetBrainsMonoFontFamily,
+                fontSize = 11.5.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -542,36 +575,58 @@ private fun VaultFileRowCard(
     onShare: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val palette = DeckLinkTokens.palette
+    val ext = remember(file.name) {
+        file.name.substringAfterLast('.', "").uppercase().take(4).ifBlank { "FILE" }
+    }
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = SmartSurfaceElevated,
-        border = BorderStroke(1.dp, SmartBorder),
+        shape = RoundedCornerShape(14.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.border),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Surface(
+                shape = RoundedCornerShape(9.dp),
+                color = palette.surfaceSubtle,
+                border = BorderStroke(1.dp, palette.border),
+                modifier = Modifier.size(38.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(
+                        text = ext,
+                        color = palette.accent,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = file.name,
-                    color = SmartInk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    color = palette.ink,
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = formatFileSize(file.sizeBytes),
-                    color = SmartInkMuted,
-                    fontSize = 12.sp
+                    color = palette.inkMuted,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 11.sp
                 )
             }
             IconButton(onClick = onShare) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share ${file.name}", tint = SmartBlue)
+                Icon(Icons.Outlined.Share, contentDescription = "Share ${file.name}", tint = palette.accent, modifier = Modifier.size(19.dp))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${file.name}", tint = SmartInkMuted)
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${file.name}", tint = palette.inkMuted, modifier = Modifier.size(19.dp))
             }
         }
     }
@@ -581,6 +636,7 @@ private fun formatFileSize(bytes: Long): String {
     return when {
         bytes < 1024L -> "$bytes B"
         bytes < 1024L * 1024L -> "${"%.1f".format(bytes / 1024.0)} KB"
-        else -> "${"%.2f".format(bytes / (1024.0 * 1024.0))} MB"
+        bytes < 1024L * 1024L * 1024L -> "${"%.2f".format(bytes / (1024.0 * 1024.0))} MB"
+        else -> "${"%.2f".format(bytes / (1024.0 * 1024.0 * 1024.0))} GB"
     }
 }

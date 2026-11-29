@@ -44,18 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.RemoteCapabilities
 import com.example.ui.DeckLinkUiState
-import com.example.ui.components.SmartSectionHeaderWithLine
+import com.example.ui.components.StudioSectionHeader
+import com.example.ui.components.StudioStatusPill
+import com.example.ui.theme.DeckLinkTokens
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SmartBlue
-import com.example.ui.theme.SmartBorder
-import com.example.ui.theme.SmartCanvas
-import com.example.ui.theme.SmartInk
-import com.example.ui.theme.SmartInkMuted
-import com.example.ui.theme.SmartLiveGreen
-import com.example.ui.theme.SmartLiveGreenTint
-import com.example.ui.theme.SmartSearchPill
-import com.example.ui.theme.SmartSlateTitle
-import com.example.ui.theme.SmartSurfaceElevated
+import com.example.ui.theme.SpaceGroteskFontFamily
 
 @Composable
 fun ControlsScreen(
@@ -71,20 +65,21 @@ fun ControlsScreen(
     onCopyClipboard: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
     var clipboardDraft by remember { mutableStateOf("") }
     val caps = state.settings.capabilities
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SmartCanvas),
+            .background(palette.canvas),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 600.dp),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
@@ -99,70 +94,79 @@ fun ControlsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back",
-                            tint = SmartInk
+                            tint = palette.ink
                         )
                     }
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Actions and gestures",
-                        color = SmartSlateTitle,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.SemiBold
+                        text = "Actions & Gestures",
+                        color = palette.ink,
+                        fontFamily = SpaceGroteskFontFamily,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.4).sp
                     )
                 }
             }
 
             // Remote Touch & Accessibility
             item {
-                SmartSectionHeaderWithLine(title = "Remote touch & keys")
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = SmartSurfaceElevated,
-                    border = BorderStroke(1.dp, SmartBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudioSectionHeader(title = "Remote Touch & Input")
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Accessibility touch service", color = SmartInk, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                                Text(
-                                    "Enables mouse taps, rotated swipes, keyboard typing, and Back/Home keys from laptop.",
-                                    color = SmartInkMuted,
-                                    fontSize = 12.sp
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Accessibility Service", color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                                    Text(
+                                        "Enables mouse taps, inverse-rotated swipes, keyboard input, and Back/Home keys.",
+                                        color = palette.inkMuted,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                StudioStatusPill(
+                                    label = if (state.readiness.accessibilityConnected) "ACTIVE" else "OFF",
+                                    active = state.readiness.accessibilityConnected
                                 )
                             }
-                            StatusPill(
-                                text = if (state.readiness.accessibilityConnected) "Active" else "Off",
-                                active = state.readiness.accessibilityConnected
-                            )
-                        }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedButton(
-                                onClick = onOpenAccessibilitySettings,
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, SmartBorder),
-                                modifier = Modifier.testTag("open_accessibility_settings")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Open Accessibility Settings", color = SmartBlue)
+                                OutlinedButton(
+                                    onClick = onOpenAccessibilitySettings,
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier.testTag("open_accessibility_settings")
+                                ) {
+                                    Text("Open System Settings", color = palette.accent, fontSize = 13.sp)
+                                }
+                                Switch(
+                                    checked = caps.remoteTouchAndInput,
+                                    onCheckedChange = { v -> onUpdateCapability { it.copy(remoteTouchAndInput = v) } },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = PureWhite,
+                                        checkedTrackColor = palette.accent,
+                                        uncheckedTrackColor = palette.surfaceSubtle,
+                                        uncheckedBorderColor = palette.borderStrong
+                                    )
+                                )
                             }
-                            Switch(
-                                checked = caps.remoteTouchAndInput,
-                                onCheckedChange = { v -> onUpdateCapability { it.copy(remoteTouchAndInput = v) } },
-                                colors = SwitchDefaults.colors(checkedThumbColor = PureWhite, checkedTrackColor = SmartBlue)
-                            )
                         }
                     }
                 }
@@ -170,55 +174,62 @@ fun ControlsScreen(
 
             // Notification Bridge
             item {
-                SmartSectionHeaderWithLine(title = "Notification bridge")
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = SmartSurfaceElevated,
-                    border = BorderStroke(1.dp, SmartBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudioSectionHeader(title = "Notification Bridge")
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Mirror phone notifications", color = SmartInk, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                                Text(
-                                    "View live phone alerts on your laptop and dismiss them remotely.",
-                                    color = SmartInkMuted,
-                                    fontSize = 12.sp
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Mirror Phone Alerts", color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                                    Text(
+                                        "Read live notifications in your desktop browser and dismiss them remotely.",
+                                        color = palette.inkMuted,
+                                        fontSize = 12.sp
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                StudioStatusPill(
+                                    label = if (state.readiness.notificationListenerConnected) "ACTIVE" else "OFF",
+                                    active = state.readiness.notificationListenerConnected
                                 )
                             }
-                            StatusPill(
-                                text = if (state.readiness.notificationListenerConnected) "Active" else "Off",
-                                active = state.readiness.notificationListenerConnected
-                            )
-                        }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            OutlinedButton(
-                                onClick = onOpenNotificationSettings,
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.dp, SmartBorder),
-                                modifier = Modifier.testTag("open_notification_settings")
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Open Notification Access", color = SmartBlue)
+                                OutlinedButton(
+                                    onClick = onOpenNotificationSettings,
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier.testTag("open_notification_settings")
+                                ) {
+                                    Text("Notification Access", color = palette.accent, fontSize = 13.sp)
+                                }
+                                Switch(
+                                    checked = caps.notificationBridge,
+                                    onCheckedChange = { v -> onUpdateCapability { it.copy(notificationBridge = v) } },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = PureWhite,
+                                        checkedTrackColor = palette.accent,
+                                        uncheckedTrackColor = palette.surfaceSubtle,
+                                        uncheckedBorderColor = palette.borderStrong
+                                    )
+                                )
                             }
-                            Switch(
-                                checked = caps.notificationBridge,
-                                onCheckedChange = { v -> onUpdateCapability { it.copy(notificationBridge = v) } },
-                                colors = SwitchDefaults.colors(checkedThumbColor = PureWhite, checkedTrackColor = SmartBlue)
-                            )
                         }
                     }
                 }
@@ -226,63 +237,68 @@ fun ControlsScreen(
 
             // Hardware & Automation Macros
             item {
-                SmartSectionHeaderWithLine(title = "Hardware & macros")
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = SmartSurfaceElevated,
-                    border = BorderStroke(1.dp, SmartBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudioSectionHeader(title = "Hardware & Macros")
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(
-                                onClick = onToggleTorch,
-                                shape = RoundedCornerShape(14.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (state.readiness.torchEnabled) SmartBlue else SmartSearchPill,
-                                    contentColor = if (state.readiness.torchEnabled) PureWhite else SmartInk
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("actions_torch_button")
-                            ) {
-                                Text(if (state.readiness.torchEnabled) "Flashlight: ON" else "Flashlight: OFF")
-                            }
-
-                            if (state.readiness.finderRingActive) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(
-                                    onClick = onStopFinderRing,
-                                    shape = RoundedCornerShape(14.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = SmartSlateTitle, contentColor = PureWhite),
-                                    modifier = Modifier.weight(1f)
+                                    onClick = onToggleTorch,
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = if (state.readiness.torchEnabled) palette.accent else palette.surfaceSubtle,
+                                        contentColor = if (state.readiness.torchEnabled) PureWhite else palette.ink
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("actions_torch_button")
                                 ) {
-                                    Text("Stop Ringing")
+                                    Text(if (state.readiness.torchEnabled) "Flashlight: ON" else "Flashlight: OFF", fontWeight = FontWeight.SemiBold)
+                                }
+
+                                if (state.readiness.finderRingActive) {
+                                    Button(
+                                        onClick = onStopFinderRing,
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = palette.danger, contentColor = PureWhite),
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text("Stop Ringing", fontWeight = FontWeight.SemiBold)
+                                    }
                                 }
                             }
-                        }
 
-                        HorizontalDivider(color = SmartBorder)
+                            HorizontalDivider(color = palette.border)
 
-                        state.macros.forEach { macro ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(macro.title, color = SmartInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                    Text(macro.subtitle, color = SmartInkMuted, fontSize = 12.sp)
-                                }
-                                OutlinedButton(
-                                    onClick = { onRunMacro(macro.id) },
-                                    shape = RoundedCornerShape(12.dp),
-                                    border = BorderStroke(1.dp, SmartBorder)
+                            state.macros.forEachIndexed { idx, macro ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Run", color = SmartBlue)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(macro.title, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                                        Text(macro.subtitle, color = palette.inkMuted, fontSize = 12.sp)
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    OutlinedButton(
+                                        onClick = { onRunMacro(macro.id) },
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = BorderStroke(1.dp, palette.border)
+                                    ) {
+                                        Text("Run", color = palette.accent, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                                if (idx < state.macros.lastIndex) {
+                                    HorizontalDivider(color = palette.border.copy(alpha = 0.6f))
                                 }
                             }
                         }
@@ -292,54 +308,61 @@ fun ControlsScreen(
 
             // Clipboard Sync
             item {
-                SmartSectionHeaderWithLine(title = "Clipboard sync")
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = SmartSurfaceElevated,
-                    border = BorderStroke(1.dp, SmartBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudioSectionHeader(title = "Shared Clipboard")
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        OutlinedTextField(
-                            value = clipboardDraft,
-                            onValueChange = { clipboardDraft = it },
-                            placeholder = { Text("Paste text to sync with laptop...") },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = SmartBlue,
-                                unfocusedBorderColor = SmartBorder
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Button(
-                            onClick = {
-                                if (clipboardDraft.isNotBlank()) {
-                                    onPushClipboard(clipboardDraft)
-                                    clipboardDraft = ""
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = SmartBlue, contentColor = PureWhite),
-                            modifier = Modifier.fillMaxWidth()
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Save to Shared Clipboard")
-                        }
-
-                        state.clipboardHistory.take(4).forEach { entry ->
-                            Surface(
-                                onClick = { onCopyClipboard(entry.text) },
+                            OutlinedTextField(
+                                value = clipboardDraft,
+                                onValueChange = { clipboardDraft = it },
+                                placeholder = { Text("Paste text or URL to push to laptop...", color = palette.inkMuted) },
                                 shape = RoundedCornerShape(12.dp),
-                                color = SmartCanvas,
-                                border = BorderStroke(1.dp, SmartBorder),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = palette.accent,
+                                    unfocusedBorderColor = palette.border,
+                                    focusedContainerColor = palette.canvas,
+                                    unfocusedContainerColor = palette.canvas,
+                                    focusedTextColor = palette.ink,
+                                    unfocusedTextColor = palette.ink
+                                ),
                                 modifier = Modifier.fillMaxWidth()
+                            )
+                            Button(
+                                onClick = {
+                                    if (clipboardDraft.isNotBlank()) {
+                                        onPushClipboard(clipboardDraft)
+                                        clipboardDraft = ""
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(44.dp)
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text(entry.source, color = SmartBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(entry.text, color = SmartInk, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text("Sync to Shared Clipboard", fontWeight = FontWeight.SemiBold)
+                            }
+
+                            state.clipboardHistory.take(4).forEach { entry ->
+                                Surface(
+                                    onClick = { onCopyClipboard(entry.text) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = palette.canvas,
+                                    border = BorderStroke(1.dp, palette.border),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(entry.source.uppercase(), color = palette.accent, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(entry.text, color = palette.ink, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
                                 }
                             }
                         }
@@ -347,21 +370,5 @@ fun ControlsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun StatusPill(text: String, active: Boolean) {
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = if (active) SmartLiveGreenTint else SmartSearchPill
-    ) {
-        Text(
-            text = text,
-            color = if (active) SmartLiveGreen else SmartInkMuted,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-        )
     }
 }

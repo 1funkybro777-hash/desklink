@@ -30,25 +30,26 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Usb
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
@@ -69,6 +70,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -80,27 +83,26 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.components.DeckLinkBrandMark
+import com.example.ui.components.StudioLiveDot
 import com.example.ui.screens.ActivityScreen
 import com.example.ui.screens.AddDevicesScreen
 import com.example.ui.screens.ControlsScreen
 import com.example.ui.screens.DeckScreen
 import com.example.ui.screens.FilesScreen
 import com.example.ui.screens.SettingsScreen
+import com.example.ui.theme.DeckLinkTokens
 import com.example.ui.theme.JetBrainsMonoFontFamily
-import com.example.ui.theme.PureWhite
-import com.example.ui.theme.SmartAvatarBg
-import com.example.ui.theme.SmartBlue
-import com.example.ui.theme.SmartBorder
-import com.example.ui.theme.SmartCanvas
-import com.example.ui.theme.SmartInk
-import com.example.ui.theme.SmartInkMuted
-import com.example.ui.theme.SmartPlusCircle
-import com.example.ui.theme.SmartSlateTitle
-import com.example.ui.theme.SmartSurfaceElevated
+import com.example.ui.theme.SpaceGroteskFontFamily
 import kotlinx.coroutines.launch
 
 @Composable
-fun DeckLinkApp(viewModel: DeckLinkViewModel) {
+fun DeckLinkApp(
+    viewModel: DeckLinkViewModel,
+    isDarkTheme: Boolean = true,
+    onToggleTheme: () -> Unit = {}
+) {
+    val palette = DeckLinkTokens.palette
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -238,92 +240,109 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
         }
     }
 
-    // Slide-out Navigation Drawer (Exact match to uploaded Photo 2)
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = SmartCanvas,
-                drawerContentColor = SmartInk,
-                modifier = Modifier.width(300.dp)
+                drawerContainerColor = palette.surface,
+                drawerContentColor = palette.ink,
+                modifier = Modifier.width(292.dp)
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxHeight()
                         .statusBarsPadding()
                         .navigationBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 20.dp)
+                        .padding(horizontal = 16.dp, vertical = 18.dp)
                 ) {
-                    // Drawer Profile Header (Exact match to Photo 2: Avatar + Title + Status)
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    // Drawer Brand & Live Host Header
+                    Surface(
+                        onClick = {
+                            coroutineScope.launch { drawerState.close() }
+                            if (state.readiness.serverRunning) {
+                                viewModel.selectTab(DeckTab.ADD_DEVICES)
+                            } else {
+                                startHostWithPermissionCheck()
+                            }
+                        },
+                        shape = RoundedCornerShape(14.dp),
+                        color = palette.surfaceElevated,
+                        border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable {
-                                coroutineScope.launch { drawerState.close() }
-                                if (state.readiness.serverRunning) {
-                                    viewModel.selectTab(DeckTab.ADD_DEVICES)
-                                } else {
-                                    startHostWithPermissionCheck()
-                                }
-                            }
-                            .padding(vertical = 10.dp)
                             .testTag("drawer_header_host")
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = SmartAvatarBg,
-                            modifier = Modifier.size(54.dp)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(12.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = "DeckLink host profile",
-                                    tint = SmartSlateTitle,
-                                    modifier = Modifier.size(34.dp)
+                            DeckLinkBrandMark(size = 40.dp)
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "DeckLink",
+                                    color = palette.ink,
+                                    fontFamily = SpaceGroteskFontFamily,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    StudioLiveDot(active = state.readiness.serverRunning, size = 6.dp)
+                                    Text(
+                                        text = if (state.readiness.serverRunning) {
+                                            "ONLINE · :${state.settings.port}"
+                                        } else {
+                                            "TAP TO START"
+                                        },
+                                        color = if (state.readiness.serverRunning) palette.live else palette.inkMuted,
+                                        fontFamily = JetBrainsMonoFontFamily,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
                             }
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                text = "DeckLink Host",
-                                color = SmartSlateTitle,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = if (state.readiness.serverRunning) {
-                                    "Online · :${state.settings.port}"
-                                } else {
-                                    "Tap to start host"
-                                },
-                                color = SmartInkMuted,
-                                fontSize = 14.sp
-                            )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(26.dp))
+                    Spacer(modifier = Modifier.height(22.dp))
 
-                    // Upper Navigation Items (Exact match to Photo 2)
+                    Text(
+                        text = "WORKSPACE",
+                        color = palette.inkMuted,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.1.sp,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+
                     DrawerNavRow(
                         icon = Icons.Outlined.Home,
-                        label = "Home",
+                        label = "Overview",
                         selected = selectedTab == DeckTab.HOME,
                         onClick = { navigateFromDrawer(DeckTab.HOME) },
                         testTag = "drawer_nav_home"
                     )
                     DrawerNavRow(
+                        icon = Icons.Outlined.Folder,
+                        label = "File Vault",
+                        selected = selectedTab == DeckTab.FILES,
+                        onClick = { navigateFromDrawer(DeckTab.FILES) },
+                        testTag = "drawer_nav_files"
+                    )
+                    DrawerNavRow(
                         icon = Icons.Outlined.Devices,
-                        label = "Devices",
+                        label = "Pair Devices",
                         selected = selectedTab == DeckTab.ADD_DEVICES,
                         onClick = { navigateFromDrawer(DeckTab.ADD_DEVICES) },
                         testTag = "drawer_nav_devices"
                     )
                     DrawerNavRow(
                         icon = Icons.Outlined.PanTool,
-                        label = "Actions and gestures",
+                        label = "Actions & Gestures",
                         selected = selectedTab == DeckTab.ACTIONS,
                         onClick = { navigateFromDrawer(DeckTab.ACTIONS) },
                         testTag = "drawer_nav_actions"
@@ -337,31 +356,38 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
                     )
 
                     Spacer(modifier = Modifier.weight(1f))
+                    HorizontalDivider(color = palette.border)
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    // Bottom Pinned Items (Exact match to Photo 2: Help, About, USB Bridge)
+                    DrawerFooterRow(
+                        icon = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                        label = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
+                        onClick = onToggleTheme,
+                        testTag = "drawer_footer_theme"
+                    )
                     DrawerFooterRow(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                        label = "Help",
+                        label = "Activity & Help",
                         onClick = { navigateFromDrawer(DeckTab.ACTIVITY) },
                         testTag = "drawer_footer_help"
                     )
                     DrawerFooterRow(
-                        icon = Icons.Outlined.Info,
-                        label = "About",
-                        onClick = {
-                            coroutineScope.launch { drawerState.close() }
-                            showAboutDialog = true
-                        },
-                        testTag = "drawer_footer_about"
-                    )
-                    DrawerFooterRow(
                         icon = Icons.Outlined.Usb,
-                        label = "USB Bridge",
+                        label = "USB ADB Bridge",
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
                             showUsbDialog = true
                         },
                         testTag = "drawer_footer_usb"
+                    )
+                    DrawerFooterRow(
+                        icon = Icons.Outlined.Info,
+                        label = "Device Telemetry",
+                        onClick = {
+                            coroutineScope.launch { drawerState.close() }
+                            showAboutDialog = true
+                        },
+                        testTag = "drawer_footer_about"
                     )
                 }
             }
@@ -371,27 +397,27 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
 
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
-            containerColor = SmartCanvas,
+            containerColor = palette.canvas,
             snackbarHost = {
                 SnackbarHost(hostState = snackbarHostState) { data ->
                     Surface(
-                        color = SmartSurfaceElevated,
-                        shape = RoundedCornerShape(16.dp),
-                        border = BorderStroke(1.dp, SmartBorder),
-                        modifier = Modifier.padding(12.dp)
+                        color = palette.surfaceElevated,
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, palette.borderStrong),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Snackbar(
                             snackbarData = data,
-                            containerColor = SmartSurfaceElevated,
-                            contentColor = SmartInk,
-                            actionColor = SmartBlue
+                            containerColor = Color.Transparent,
+                            contentColor = palette.ink,
+                            actionColor = palette.accent
                         )
                     }
                 }
             },
             bottomBar = {
                 if (showBottomBar) {
-                    SmartThreeIconBottomBar(
+                    StudioBottomDock(
                         selectedTab = selectedTab,
                         onSelectHome = { viewModel.selectTab(DeckTab.HOME) },
                         onSelectFiles = { viewModel.selectTab(DeckTab.FILES) },
@@ -408,6 +434,8 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
                 when (selectedTab) {
                     DeckTab.HOME -> DeckScreen(
                         state = state,
+                        isDarkTheme = isDarkTheme,
+                        onToggleTheme = onToggleTheme,
                         onOpenDrawer = openDrawer,
                         onStartHost = startHostWithPermissionCheck,
                         onStopHost = viewModel::stopServer,
@@ -511,21 +539,28 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            containerColor = SmartSurfaceElevated,
-            title = { Text("About DeckLink", color = SmartSlateTitle, fontWeight = FontWeight.SemiBold) },
+            containerColor = palette.surfaceElevated,
+            title = {
+                Text(
+                    "Device Telemetry",
+                    color = palette.ink,
+                    fontFamily = SpaceGroteskFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Device: ${state.telemetry.deviceModel}", color = SmartInk, fontSize = 14.sp)
-                    Text("Android: ${state.telemetry.androidVersion}", color = SmartInkMuted, fontSize = 13.sp)
-                    Text("Local IP: ${state.telemetry.ipAddress}", color = SmartInkMuted, fontSize = 13.sp)
-                    Text("Battery: ${state.telemetry.batteryPercent}% (${"%.1f".format(state.telemetry.batteryTempC)}°C)", color = SmartInkMuted, fontSize = 13.sp)
-                    Text("RAM: ${state.telemetry.ramUsedMb} / ${state.telemetry.ramTotalMb} MB", color = SmartInkMuted, fontSize = 13.sp)
-                    Text("Storage: ${"%.1f".format(state.telemetry.storageUsedGb)} / ${"%.1f".format(state.telemetry.storageTotalGb)} GB", color = SmartInkMuted, fontSize = 13.sp)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TelemetryKeyVal("Model", state.telemetry.deviceModel)
+                    TelemetryKeyVal("Android", state.telemetry.androidVersion)
+                    TelemetryKeyVal("LAN IP", state.telemetry.ipAddress)
+                    TelemetryKeyVal("Battery", "${state.telemetry.batteryPercent}% (${"%.1f".format(state.telemetry.batteryTempC)}°C)")
+                    TelemetryKeyVal("Memory", "${state.telemetry.ramUsedMb} / ${state.telemetry.ramTotalMb} MB")
+                    TelemetryKeyVal("Storage", "${"%.1f".format(state.telemetry.storageUsedGb)} / ${"%.1f".format(state.telemetry.storageTotalGb)} GB")
                 }
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("Close", color = SmartBlue)
+                    Text("Done", color = palette.accent, fontWeight = FontWeight.SemiBold)
                 }
             }
         )
@@ -534,32 +569,40 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
     if (showUsbDialog) {
         AlertDialog(
             onDismissRequest = { showUsbDialog = false },
-            containerColor = SmartSurfaceElevated,
-            title = { Text("USB Cable Bridge", color = SmartSlateTitle, fontWeight = FontWeight.SemiBold) },
+            containerColor = palette.surfaceElevated,
+            title = {
+                Text(
+                    "USB ADB Bridge",
+                    color = palette.ink,
+                    fontFamily = SpaceGroteskFontFamily,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Connect your phone via USB cable and run this command on your laptop:",
-                        color = SmartInkMuted,
+                        "Connect via USB cable with USB Debugging enabled and execute on your laptop:",
+                        color = palette.inkSecondary,
                         fontSize = 13.sp
                     )
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = SmartCanvas,
-                        border = BorderStroke(1.dp, SmartBorder)
+                        shape = RoundedCornerShape(10.dp),
+                        color = palette.canvas,
+                        border = BorderStroke(1.dp, palette.border)
                     ) {
                         Text(
                             text = state.adbForwardCommand,
-                            color = SmartInk,
+                            color = palette.ink,
                             fontFamily = JetBrainsMonoFontFamily,
-                            fontSize = 13.sp,
+                            fontSize = 12.sp,
                             modifier = Modifier.padding(12.dp)
                         )
                     }
                     Text(
-                        "Then open http://127.0.0.1:${state.settings.port} with PIN ${state.pairingPin}.",
-                        color = SmartInkMuted,
-                        fontSize = 13.sp
+                        "Open http://127.0.0.1:${state.settings.port} with PIN ${state.pairingPin}",
+                        color = palette.inkMuted,
+                        fontFamily = JetBrainsMonoFontFamily,
+                        fontSize = 12.sp
                     )
                 }
             },
@@ -570,82 +613,160 @@ fun DeckLinkApp(viewModel: DeckLinkViewModel) {
                         showUsbDialog = false
                     }
                 ) {
-                    Text("Copy Command", color = SmartBlue)
+                    Text("Copy Command", color = palette.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showUsbDialog = false }) {
-                    Text("Close", color = SmartInkMuted)
+                    Text("Close", color = palette.inkMuted)
                 }
             }
         )
     }
 }
 
+@Composable
+private fun TelemetryKeyVal(label: String, value: String) {
+    val palette = DeckLinkTokens.palette
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = palette.inkMuted, fontSize = 12.sp)
+        Text(
+            value,
+            color = palette.ink,
+            fontFamily = JetBrainsMonoFontFamily,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
 /**
- * Exact 3-Icon Bottom Navigation Bar from uploaded Photos 1 & 3:
- * Home icon | Folder icon | Soft circular "+" button
+ * Precision Floating Studio Bottom Dock with crisp active pill and tactile Pair CTA.
  */
 @Composable
-private fun SmartThreeIconBottomBar(
+private fun StudioBottomDock(
     selectedTab: DeckTab,
     onSelectHome: () -> Unit,
     onSelectFiles: () -> Unit,
     onClickAddDevice: () -> Unit
 ) {
-    Row(
+    val palette = DeckLinkTokens.palette
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SmartCanvas)
+            .background(palette.canvas)
             .navigationBarsPadding()
-            .padding(horizontal = 36.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
     ) {
-        IconButton(
-            onClick = onSelectHome,
-            modifier = Modifier
-                .size(48.dp)
-                .testTag("bottom_nav_home")
-        ) {
-            Icon(
-                imageVector = if (selectedTab == DeckTab.HOME) Icons.Rounded.Home else Icons.Outlined.Home,
-                contentDescription = "Home dashboard",
-                tint = if (selectedTab == DeckTab.HOME) SmartInk else SmartInkMuted,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-
-        IconButton(
-            onClick = onSelectFiles,
-            modifier = Modifier
-                .size(48.dp)
-                .testTag("bottom_nav_files")
-        ) {
-            Icon(
-                imageVector = if (selectedTab == DeckTab.FILES) Icons.Rounded.Folder else Icons.Outlined.Folder,
-                contentDescription = "Files and Share Hub",
-                tint = if (selectedTab == DeckTab.FILES) SmartInk else SmartInkMuted,
-                modifier = Modifier.size(26.dp)
-            )
-        }
-
         Surface(
-            onClick = onClickAddDevice,
-            shape = CircleShape,
-            color = SmartPlusCircle,
+            shape = RoundedCornerShape(18.dp),
+            color = palette.surface,
+            border = BorderStroke(1.dp, palette.border),
             modifier = Modifier
-                .size(48.dp)
-                .testTag("bottom_nav_add_device")
+                .fillMaxWidth()
+                .widthIn(max = 420.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = "Add devices",
-                    tint = SmartInk,
-                    modifier = Modifier.size(24.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                DockTabButton(
+                    selected = selectedTab == DeckTab.HOME,
+                    icon = if (selectedTab == DeckTab.HOME) Icons.Rounded.Home else Icons.Outlined.Home,
+                    label = "Overview",
+                    onClick = onSelectHome,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("bottom_nav_home")
                 )
+
+                Spacer(modifier = Modifier.width(6.dp))
+
+                DockTabButton(
+                    selected = selectedTab == DeckTab.FILES,
+                    icon = if (selectedTab == DeckTab.FILES) Icons.Rounded.Folder else Icons.Outlined.Folder,
+                    label = "Vault",
+                    onClick = onSelectFiles,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("bottom_nav_files")
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Surface(
+                    onClick = onClickAddDevice,
+                    shape = RoundedCornerShape(12.dp),
+                    color = palette.accent,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("bottom_nav_add_device")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "Pair device",
+                            tint = palette.accentOn,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = "Pair",
+                            color = palette.accentOn,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun DockTabButton(
+    selected: Boolean,
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = DeckLinkTokens.palette
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        color = if (selected) palette.surfaceSubtle else Color.Transparent,
+        modifier = modifier.height(48.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (selected) palette.ink else palette.inkMuted,
+                modifier = Modifier.size(20.dp)
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            Text(
+                text = label,
+                color = if (selected) palette.ink else palette.inkMuted,
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
         }
     }
 }
@@ -658,27 +779,36 @@ private fun DrawerNavRow(
     onClick: () -> Unit,
     testTag: String
 ) {
-    Row(
+    val palette = DeckLinkTokens.palette
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) palette.accentSoft else Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 15.dp, horizontal = 6.dp)
-            .testTag(testTag),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = 2.dp)
+            .testTag(testTag)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (selected) SmartBlue else SmartSlateTitle,
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.width(20.dp))
-        Text(
-            text = label,
-            color = if (selected) SmartBlue else SmartSlateTitle,
-            fontSize = 18.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (selected) palette.accent else palette.inkSecondary,
+                modifier = Modifier.size(19.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = label,
+                color = if (selected) palette.accent else palette.ink,
+                fontSize = 14.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            )
+        }
     }
 }
 
@@ -689,26 +819,28 @@ private fun DrawerFooterRow(
     onClick: () -> Unit,
     testTag: String
 ) {
+    val palette = DeckLinkTokens.palette
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 13.dp, horizontal = 6.dp)
+            .padding(horizontal = 12.dp, vertical = 11.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = SmartInkMuted,
-            modifier = Modifier.size(22.dp)
+            tint = palette.inkMuted,
+            modifier = Modifier.size(18.dp)
         )
-        Spacer(modifier = Modifier.width(20.dp))
+        Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
-            color = SmartInk,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Normal
+            color = palette.inkSecondary,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium
         )
     }
 }

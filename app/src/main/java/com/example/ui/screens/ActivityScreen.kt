@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,15 +32,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.model.LogStatus
 import com.example.ui.DeckLinkUiState
-import com.example.ui.components.SmartSectionHeaderWithLine
-import com.example.ui.theme.SmartBlue
-import com.example.ui.theme.SmartBorder
-import com.example.ui.theme.SmartCanvas
-import com.example.ui.theme.SmartInk
-import com.example.ui.theme.SmartInkMuted
-import com.example.ui.theme.SmartSlateTitle
-import com.example.ui.theme.SmartSurfaceElevated
+import com.example.ui.components.StudioSectionHeader
+import com.example.ui.theme.DeckLinkTokens
+import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.SpaceGroteskFontFamily
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -52,19 +49,20 @@ fun ActivityScreen(
     onClearLogs: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = DeckLinkTokens.palette
     val timeFormatter = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SmartCanvas),
+            .background(palette.canvas),
         contentAlignment = Alignment.TopCenter
     ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 600.dp),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             item {
@@ -81,81 +79,68 @@ fun ActivityScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Back",
-                                tint = SmartInk
+                                tint = palette.ink
                             )
                         }
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Help & Activity",
-                            color = SmartSlateTitle,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.SemiBold
+                            text = "Activity & Help",
+                            color = palette.ink,
+                            fontFamily = SpaceGroteskFontFamily,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.4).sp
                         )
                     }
                     if (state.logs.isNotEmpty()) {
                         OutlinedButton(
                             onClick = onClearLogs,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, SmartBorder)
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, palette.border)
                         ) {
-                            Text("Clear", color = SmartInk)
+                            Text("Clear", color = palette.inkSecondary, fontSize = 12.5.sp)
                         }
                     }
                 }
             }
 
             item {
-                SmartSectionHeaderWithLine(title = "Quick setup guide")
-                Spacer(modifier = Modifier.height(10.dp))
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = SmartSurfaceElevated,
-                    border = BorderStroke(1.dp, SmartBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudioSectionHeader(title = "Quick Start")
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "1. Connect your phone and laptop to the same Wi-Fi (or use USB Cable Bridge).",
-                            color = SmartInk,
-                            fontSize = 13.sp
-                        )
-                        Text(
-                            text = "2. Tap 'App streaming' or 'Mobile desktop' on Home to start the PC Host.",
-                            color = SmartInk,
-                            fontSize = 13.sp
-                        )
-                        Text(
-                            text = "3. Open ${state.serverUrl} in your laptop browser and enter the 6-digit PIN.",
-                            color = SmartInk,
-                            fontSize = 13.sp
-                        )
-                        Text(
-                            text = "4. Tap 'Screen share' and 'Phone audio' to stream video and sound to your laptop.",
-                            color = SmartInk,
-                            fontSize = 13.sp
-                        )
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            SetupStepRow("01", "Join the same Wi-Fi on phone and laptop (or use USB ADB Bridge).")
+                            SetupStepRow("02", "Tap Start on Overview to launch the local DeckLink HTTP server.")
+                            SetupStepRow("03", "Open ${state.serverUrl} in your browser and enter the 6-digit PIN.")
+                            SetupStepRow("04", "Toggle Screen Share & Phone Audio to stream display and internal audio.")
+                        }
                     }
                 }
             }
 
             item {
-                SmartSectionHeaderWithLine(title = "Recent activity (${state.logs.size})")
+                StudioSectionHeader(title = "Command Audit Stream", trailing = "${state.logs.size}")
             }
 
             if (state.logs.isEmpty()) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = SmartSurfaceElevated,
-                        border = BorderStroke(1.dp, SmartBorder),
+                        shape = RoundedCornerShape(16.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "No remote commands recorded yet. Pair a laptop to see live actions here.",
-                            color = SmartInkMuted,
+                            text = "No remote commands logged yet. Pair a desktop browser to inspect real-time requests.",
+                            color = palette.inkMuted,
                             fontSize = 13.sp,
                             modifier = Modifier.padding(18.dp)
                         )
@@ -163,34 +148,43 @@ fun ActivityScreen(
                 }
             } else {
                 items(state.logs, key = { it.id }) { entry ->
+                    val statusColor = when (entry.status) {
+                        LogStatus.ALLOWED -> palette.live
+                        LogStatus.BLOCKED -> palette.warning
+                        LogStatus.AUTH_FAILED -> palette.danger
+                        LogStatus.SYSTEM -> palette.accent
+                    }
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = SmartSurfaceElevated,
-                        border = BorderStroke(1.dp, SmartBorder),
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.surface,
+                        border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(entry.action, color = SmartInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                                Text(entry.action, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
                                 if (entry.detail.isNotBlank()) {
-                                    Text(entry.detail, color = SmartInkMuted, fontSize = 12.sp)
+                                    Text(entry.detail, color = palette.inkMuted, fontSize = 12.sp)
                                 }
                             }
+                            Spacer(modifier = Modifier.width(10.dp))
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
                                     text = timeFormatter.format(Date(entry.timestampMs)),
-                                    color = SmartInkMuted,
-                                    fontSize = 11.sp
+                                    color = palette.inkMuted,
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 10.5.sp
                                 )
                                 Text(
                                     text = entry.status.name,
-                                    color = SmartBlue,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    color = statusColor,
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
                         }
@@ -198,5 +192,37 @@ fun ActivityScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SetupStepRow(step: String, text: String) {
+    val palette = DeckLinkTokens.palette
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(6.dp),
+            color = palette.accentSoft,
+            modifier = Modifier.size(width = 28.dp, height = 22.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Text(
+                    text = step,
+                    color = palette.accent,
+                    fontFamily = JetBrainsMonoFontFamily,
+                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+        Text(
+            text = text,
+            color = palette.inkSecondary,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
