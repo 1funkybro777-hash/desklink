@@ -40,41 +40,40 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.DeckLinkTokens
-import com.example.ui.theme.Indigo400
-import com.example.ui.theme.Indigo600
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.PureBlack
 import com.example.ui.theme.PureWhite
 
 /**
- * Minimalist geometric DeckLink monogram mark (precision laptop-phone sync badge).
+ * Vibrant minimalist DeckLink app mark (crisp blue-to-sky squircle with laptop & phone glyph).
  */
 @Composable
 fun DeckLinkBrandMark(
     size: Dp = 32.dp,
     modifier: Modifier = Modifier
 ) {
-    val palette = DeckLinkTokens.palette
     Surface(
-        shape = RoundedCornerShape(size * 0.28f),
-        color = Color(0xFF13131A),
-        border = BorderStroke(1.dp, if (palette.isDark) Color(0xFF2F2F3D) else Color(0xFF272734)),
-        modifier = modifier.size(size)
+        shape = RoundedCornerShape(size * 0.29f),
+        color = Color.Transparent,
+        shadowElevation = 0.dp,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(size * 0.29f))
     ) {
         Canvas(modifier = Modifier.size(size)) {
             val w = this.size.width
             val h = this.size.height
             drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Indigo600.copy(alpha = 0.45f), Color.Transparent),
-                    center = Offset(w * 0.3f, h * 0.25f),
-                    radius = w * 0.85f
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF2563EB), Color(0xFF0EA5E9), Color(0xFF14B8A6)),
+                    start = Offset(0f, 0f),
+                    end = Offset(w, h)
                 )
             )
             val stroke = Stroke(width = w * 0.085f, cap = StrokeCap.Round)
             // Laptop screen frame
             drawRoundRect(
-                color = Indigo400,
+                color = PureWhite.copy(alpha = 0.92f),
                 topLeft = Offset(w * 0.14f, h * 0.24f),
                 size = Size(w * 0.48f, h * 0.34f),
                 cornerRadius = CornerRadius(w * 0.07f, w * 0.07f),
@@ -83,37 +82,37 @@ fun DeckLinkBrandMark(
             // Laptop base line
             drawLine(
                 color = PureWhite,
-                start = Offset(w * 0.09f, h * 0.67f),
-                end = Offset(w * 0.57f, h * 0.67f),
+                start = Offset(w * 0.10f, h * 0.67f),
+                end = Offset(w * 0.56f, h * 0.67f),
                 strokeWidth = w * 0.085f,
                 cap = StrokeCap.Round
             )
             // Phone overlapping frame
             drawRoundRect(
-                color = Color(0xFF13131A),
-                topLeft = Offset(w * 0.56f, h * 0.32f),
+                color = Color(0xFF0E7490),
+                topLeft = Offset(w * 0.56f, h * 0.31f),
                 size = Size(w * 0.30f, h * 0.48f),
                 cornerRadius = CornerRadius(w * 0.08f, w * 0.08f)
             )
             drawRoundRect(
                 color = PureWhite,
-                topLeft = Offset(w * 0.56f, h * 0.32f),
+                topLeft = Offset(w * 0.56f, h * 0.31f),
                 size = Size(w * 0.30f, h * 0.48f),
                 cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
                 style = stroke
             )
-            // Live cyan/indigo node indicator
+            // Live mint indicator dot on phone
             drawCircle(
-                color = Color(0xFF38BDF8),
+                color = Color(0xFF6EE7B7),
                 radius = w * 0.055f,
-                center = Offset(w * 0.71f, h * 0.45f)
+                center = Offset(w * 0.71f, h * 0.44f)
             )
         }
     }
 }
 
 /**
- * Calibrated uppercase monospace section divider label (Linear / Vercel style).
+ * Clean minimal section header matching modern consumer app hierarchy.
  */
 @Composable
 fun StudioSectionHeader(
@@ -123,32 +122,34 @@ fun StudioSectionHeader(
 ) {
     val palette = DeckLinkTokens.palette
     Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = title.uppercase(),
-            color = palette.inkMuted,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.1.sp
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        HorizontalDivider(
-            modifier = Modifier.weight(1f),
-            thickness = 1.dp,
-            color = palette.border
+            text = title,
+            color = palette.ink,
+            fontFamily = com.example.ui.theme.PlusJakartaFontFamily,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.1).sp
         )
         if (!trailing.isNullOrBlank()) {
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = trailing,
-                color = palette.inkSecondary,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
-            )
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = palette.surfaceSubtle
+            ) {
+                Text(
+                    text = trailing,
+                    color = palette.inkSecondary,
+                    fontFamily = com.example.ui.theme.PlusJakartaFontFamily,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                )
+            }
         }
     }
 }
@@ -169,14 +170,14 @@ fun StudioLiveDot(
             modifier = modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(palette.inkMuted.copy(alpha = 0.45f))
+                .background(palette.inkMuted.copy(alpha = 0.42f))
         )
         return
     }
     val transition = rememberInfiniteTransition(label = "live_dot")
     val haloAlpha by transition.animateFloat(
         initialValue = 0.45f,
-        targetValue = 0.08f,
+        targetValue = 0.10f,
         animationSpec = infiniteRepeatable(
             animation = tween(1400, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
@@ -220,19 +221,13 @@ fun StudioStatusPill(
         active -> palette.live
         else -> palette.inkMuted
     }
-    val borderColor = when {
-        active && accentMode -> palette.accent.copy(alpha = 0.35f)
-        active -> palette.live.copy(alpha = 0.35f)
-        else -> palette.border
-    }
     Surface(
         shape = RoundedCornerShape(999.dp),
         color = bg,
-        border = BorderStroke(1.dp, borderColor),
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
@@ -245,10 +240,9 @@ fun StudioStatusPill(
             Text(
                 text = label,
                 color = fg,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.3.sp
+                fontFamily = com.example.ui.theme.PlusJakartaFontFamily,
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
     }

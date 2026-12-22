@@ -306,6 +306,8 @@ fun FilesScreen(
                         icon = Icons.Outlined.PhotoLibrary,
                         title = "Add Media",
                         subtitle = "Photos & videos",
+                        accent = palette.sky.fg,
+                        accentSoft = palette.sky.soft,
                         onClick = onPickMediaForVault,
                         modifier = Modifier
                             .weight(1f)
@@ -314,7 +316,9 @@ fun FilesScreen(
                     VaultActionCard(
                         icon = Icons.Outlined.UploadFile,
                         title = "Add Files",
-                        subtitle = "Any doc or archive",
+                        subtitle = "Docs & archives",
+                        accent = palette.orange.fg,
+                        accentSoft = palette.orange.soft,
                         onClick = onPickDocumentForVault,
                         modifier = Modifier
                             .weight(1f)
@@ -331,20 +335,26 @@ fun FilesScreen(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(null to "All", "Images" to "Images", "Video" to "Video", "Documents" to "Docs", "Audio" to "Audio").forEach { (key, label) ->
+                    listOf(
+                        Triple(null, "All", palette.blue),
+                        Triple("Images", "Images", palette.sky),
+                        Triple("Video", "Video", palette.rose),
+                        Triple("Documents", "Docs", palette.orange),
+                        Triple("Audio", "Audio", palette.violet)
+                    ).forEach { (key, label, swatch) ->
                         val selected = activeFilter == key
                         Surface(
                             onClick = { activeFilter = key },
                             shape = RoundedCornerShape(999.dp),
-                            color = if (selected) palette.accentSoft else palette.surface,
-                            border = BorderStroke(1.dp, if (selected) palette.accent else palette.border)
+                            color = if (selected) swatch.fg else palette.surface,
+                            border = BorderStroke(1.dp, if (selected) swatch.fg else palette.border)
                         ) {
                             Text(
                                 text = label,
-                                color = if (selected) palette.accent else palette.inkSecondary,
-                                fontSize = 12.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
+                                color = if (selected) androidx.compose.ui.graphics.Color.White else palette.inkSecondary,
+                                fontSize = 12.5.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 15.dp, vertical = 7.dp)
                             )
                         }
                     }
@@ -356,7 +366,7 @@ fun FilesScreen(
                 item {
                     StudioSectionHeader(
                         title = "Shared Vault",
-                        trailing = "${filteredFiles.size} ITEMS"
+                        trailing = "${filteredFiles.size} items"
                     )
                 }
 
@@ -364,8 +374,9 @@ fun FilesScreen(
                     item {
                         Surface(
                             onClick = onPickDocumentForVault,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(20.dp),
                             color = palette.surface,
+                            shadowElevation = if (palette.isDark) 0.dp else 1.dp,
                             border = BorderStroke(1.dp, palette.border),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -377,29 +388,29 @@ fun FilesScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = palette.surfaceSubtle,
-                                    modifier = Modifier.size(44.dp)
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = palette.orange.soft,
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Icon(
                                             imageVector = Icons.Outlined.FolderCopy,
                                             contentDescription = null,
-                                            tint = palette.inkMuted,
-                                            modifier = Modifier.size(22.dp)
+                                            tint = palette.orange.fg,
+                                            modifier = Modifier.size(24.dp)
                                         )
                                     }
                                 }
                                 Text(
                                     text = if (activeFilter != null) "No $activeFilter files in Vault" else "Vault is empty",
                                     color = palette.ink,
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = "Import files here or drag-and-drop unlimited files from your laptop browser.",
                                     color = palette.inkMuted,
-                                    fontSize = 12.sp
+                                    fontSize = 12.5.sp
                                 )
                             }
                         }
@@ -426,8 +437,9 @@ fun FilesScreen(
 
             item {
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = palette.surface,
+                    shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                     border = BorderStroke(1.dp, palette.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -435,6 +447,8 @@ fun FilesScreen(
                         ShortcutRowItem(
                             icon = Icons.Outlined.Image,
                             label = "Import Images",
+                            accent = palette.sky.fg,
+                            accentSoft = palette.sky.soft,
                             trailingText = state.vaultFiles.count { it.mimeType.startsWith("image/") }.takeIf { it > 0 }?.toString(),
                             onClick = onPickMediaForVault,
                             testTag = "shortcut_images"
@@ -443,6 +457,8 @@ fun FilesScreen(
                         ShortcutRowItem(
                             icon = Icons.Outlined.Slideshow,
                             label = "Import Video",
+                            accent = palette.rose.fg,
+                            accentSoft = palette.rose.soft,
                             trailingText = state.vaultFiles.count { it.mimeType.startsWith("video/") }.takeIf { it > 0 }?.toString(),
                             onClick = onPickMediaForVault,
                             testTag = "shortcut_video"
@@ -451,6 +467,8 @@ fun FilesScreen(
                         ShortcutRowItem(
                             icon = Icons.Outlined.Description,
                             label = "Import Documents",
+                            accent = palette.orange.fg,
+                            accentSoft = palette.orange.soft,
                             trailingText = null,
                             onClick = onPickDocumentForVault,
                             testTag = "shortcut_documents"
@@ -459,7 +477,9 @@ fun FilesScreen(
                         ShortcutRowItem(
                             icon = Icons.Outlined.AudioFile,
                             label = "Live Phone Audio Stream",
-                            trailingText = if (state.readiness.audioForwardingActive) "LIVE" else null,
+                            accent = palette.violet.fg,
+                            accentSoft = palette.violet.soft,
+                            trailingText = if (state.readiness.audioForwardingActive) "Live" else null,
                             onClick = onTogglePhoneAudio,
                             testTag = "shortcut_audio"
                         )
@@ -467,6 +487,8 @@ fun FilesScreen(
                         ShortcutRowItem(
                             icon = Icons.Outlined.Download,
                             label = "All Vault Downloads",
+                            accent = palette.emerald.fg,
+                            accentSoft = palette.emerald.soft,
                             trailingText = state.vaultFiles.size.takeIf { it > 0 }?.toString(),
                             onClick = {
                                 if (state.vaultFiles.isEmpty()) onPickDocumentForVault()
@@ -486,14 +508,17 @@ private fun VaultActionCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    accent: androidx.compose.ui.graphics.Color,
+    accentSoft: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = DeckLinkTokens.palette
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = palette.surface,
+        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
         border = BorderStroke(1.dp, palette.border),
         modifier = modifier.height(92.dp)
     ) {
@@ -505,21 +530,21 @@ private fun VaultActionCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = palette.accentSoft,
-                modifier = Modifier.size(38.dp)
+                shape = RoundedCornerShape(12.dp),
+                color = accentSoft,
+                modifier = Modifier.size(42.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
-                        tint = palette.accent,
-                        modifier = Modifier.size(19.dp)
+                        tint = accent,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, color = palette.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(title, color = palette.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text(subtitle, color = palette.inkMuted, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -530,6 +555,8 @@ private fun VaultActionCard(
 private fun ShortcutRowItem(
     icon: ImageVector,
     label: String,
+    accent: androidx.compose.ui.graphics.Color,
+    accentSoft: androidx.compose.ui.graphics.Color,
     trailingText: String?,
     onClick: () -> Unit,
     testTag: String
@@ -539,32 +566,45 @@ private fun ShortcutRowItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = palette.inkMuted,
-            modifier = Modifier.size(19.dp)
-        )
-        Spacer(modifier = Modifier.width(14.dp))
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = accentSoft,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = accent,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(13.dp))
         Text(
             text = label,
             color = palette.ink,
             fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f)
         )
         if (!trailingText.isNullOrBlank()) {
-            Text(
-                text = trailingText,
-                color = palette.accent,
-                fontFamily = JetBrainsMonoFontFamily,
-                fontSize = 11.5.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = accentSoft
+            ) {
+                Text(
+                    text = trailingText,
+                    color = accent,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                )
+            }
         }
     }
 }
@@ -579,27 +619,32 @@ private fun VaultFileRowCard(
     val ext = remember(file.name) {
         file.name.substringAfterLast('.', "").uppercase().take(4).ifBlank { "FILE" }
     }
+    val swatch = when {
+        file.mimeType.startsWith("image/") -> palette.sky
+        file.mimeType.startsWith("video/") -> palette.rose
+        file.mimeType.startsWith("audio/") -> palette.violet
+        else -> palette.orange
+    }
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         color = palette.surface,
+        shadowElevation = if (palette.isDark) 0.dp else 1.dp,
         border = BorderStroke(1.dp, palette.border),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                shape = RoundedCornerShape(9.dp),
-                color = palette.surfaceSubtle,
-                border = BorderStroke(1.dp, palette.border),
-                modifier = Modifier.size(38.dp)
+                shape = RoundedCornerShape(11.dp),
+                color = swatch.soft,
+                modifier = Modifier.size(40.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = ext,
-                        color = palette.accent,
-                        fontFamily = JetBrainsMonoFontFamily,
+                        color = swatch.fg,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -610,7 +655,7 @@ private fun VaultFileRowCard(
                 Text(
                     text = file.name,
                     color = palette.ink,
-                    fontSize = 13.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -618,15 +663,14 @@ private fun VaultFileRowCard(
                 Text(
                     text = formatFileSize(file.sizeBytes),
                     color = palette.inkMuted,
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 11.sp
+                    fontSize = 11.5.sp
                 )
             }
             IconButton(onClick = onShare) {
-                Icon(Icons.Outlined.Share, contentDescription = "Share ${file.name}", tint = palette.accent, modifier = Modifier.size(19.dp))
+                Icon(Icons.Outlined.Share, contentDescription = "Share ${file.name}", tint = palette.blue.fg, modifier = Modifier.size(19.dp))
             }
             IconButton(onClick = onDelete) {
-                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${file.name}", tint = palette.inkMuted, modifier = Modifier.size(19.dp))
+                Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete ${file.name}", tint = palette.rose.fg.copy(alpha = 0.78f), modifier = Modifier.size(19.dp))
             }
         }
     }

@@ -117,8 +117,9 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Host Server")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -143,19 +144,19 @@ fun SettingsScreen(
                                         color = palette.ink
                                     ),
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedBorderColor = palette.accent,
                                         unfocusedBorderColor = palette.border,
-                                        focusedContainerColor = palette.canvas,
-                                        unfocusedContainerColor = palette.canvas
+                                        focusedContainerColor = palette.surfaceSubtle,
+                                        unfocusedContainerColor = palette.surfaceSubtle
                                     ),
                                     modifier = Modifier.weight(1f)
                                 )
                                 Button(
                                     onClick = { onUpdatePort(portInput) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                                    shape = RoundedCornerShape(12.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.accentOn),
                                     modifier = Modifier
                                         .height(54.dp)
                                         .testTag("settings_save_port_button")
@@ -172,7 +173,7 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Keep screen awake", color = palette.ink, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                    Text("Keep screen awake", color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                     Text("Prevents standby drops during active mirror sessions", color = palette.inkMuted, fontSize = 12.sp)
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
@@ -197,8 +198,9 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Stream Engine", trailing = "${state.settings.mirrorFps} FPS")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -265,8 +267,9 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Capability Kill-Switches")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {

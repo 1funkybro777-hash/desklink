@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
         )
         setContent {
-            var isDarkTheme by rememberSaveable { mutableStateOf(true) }
+            var isDarkTheme by rememberSaveable { mutableStateOf(false) }
             DeckLinkTheme(darkTheme = isDarkTheme) {
                 val vm: DeckLinkViewModel = viewModel()
                 DeckLinkApp(

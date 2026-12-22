@@ -114,8 +114,9 @@ fun ControlsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Remote Touch & Input")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -129,16 +130,16 @@ fun ControlsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Accessibility Service", color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                                    Text("Accessibility Service", color = palette.ink, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                                     Text(
                                         "Enables mouse taps, inverse-rotated swipes, keyboard input, and Back/Home keys.",
                                         color = palette.inkMuted,
-                                        fontSize = 12.sp
+                                        fontSize = 12.5.sp
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 StudioStatusPill(
-                                    label = if (state.readiness.accessibilityConnected) "ACTIVE" else "OFF",
+                                    label = if (state.readiness.accessibilityConnected) "Active" else "Off",
                                     active = state.readiness.accessibilityConnected
                                 )
                             }
@@ -150,18 +151,18 @@ fun ControlsScreen(
                             ) {
                                 OutlinedButton(
                                     onClick = onOpenAccessibilitySettings,
-                                    shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, palette.border),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, palette.sky.fg.copy(alpha = 0.35f)),
                                     modifier = Modifier.testTag("open_accessibility_settings")
                                 ) {
-                                    Text("Open System Settings", color = palette.accent, fontSize = 13.sp)
+                                    Text("Open System Settings", color = palette.sky.fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 Switch(
                                     checked = caps.remoteTouchAndInput,
                                     onCheckedChange = { v -> onUpdateCapability { it.copy(remoteTouchAndInput = v) } },
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = PureWhite,
-                                        checkedTrackColor = palette.accent,
+                                        checkedTrackColor = palette.sky.fg,
                                         uncheckedTrackColor = palette.surfaceSubtle,
                                         uncheckedBorderColor = palette.borderStrong
                                     )
@@ -177,8 +178,9 @@ fun ControlsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Notification Bridge")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -192,16 +194,16 @@ fun ControlsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Mirror Phone Alerts", color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                                    Text("Mirror Phone Alerts", color = palette.ink, fontWeight = FontWeight.Bold, fontSize = 14.5.sp)
                                     Text(
                                         "Read live notifications in your desktop browser and dismiss them remotely.",
                                         color = palette.inkMuted,
-                                        fontSize = 12.sp
+                                        fontSize = 12.5.sp
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(10.dp))
                                 StudioStatusPill(
-                                    label = if (state.readiness.notificationListenerConnected) "ACTIVE" else "OFF",
+                                    label = if (state.readiness.notificationListenerConnected) "Active" else "Off",
                                     active = state.readiness.notificationListenerConnected
                                 )
                             }
@@ -213,18 +215,18 @@ fun ControlsScreen(
                             ) {
                                 OutlinedButton(
                                     onClick = onOpenNotificationSettings,
-                                    shape = RoundedCornerShape(10.dp),
-                                    border = BorderStroke(1.dp, palette.border),
+                                    shape = RoundedCornerShape(12.dp),
+                                    border = BorderStroke(1.dp, palette.amber.fg.copy(alpha = 0.38f)),
                                     modifier = Modifier.testTag("open_notification_settings")
                                 ) {
-                                    Text("Notification Access", color = palette.accent, fontSize = 13.sp)
+                                    Text("Notification Access", color = palette.amber.fg, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 }
                                 Switch(
                                     checked = caps.notificationBridge,
                                     onCheckedChange = { v -> onUpdateCapability { it.copy(notificationBridge = v) } },
                                     colors = SwitchDefaults.colors(
                                         checkedThumbColor = PureWhite,
-                                        checkedTrackColor = palette.accent,
+                                        checkedTrackColor = palette.amber.fg,
                                         uncheckedTrackColor = palette.surfaceSubtle,
                                         uncheckedBorderColor = palette.borderStrong
                                     )
@@ -240,8 +242,9 @@ fun ControlsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Hardware & Macros")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -252,26 +255,26 @@ fun ControlsScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Button(
                                     onClick = onToggleTorch,
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (state.readiness.torchEnabled) palette.accent else palette.surfaceSubtle,
-                                        contentColor = if (state.readiness.torchEnabled) PureWhite else palette.ink
+                                        containerColor = if (state.readiness.torchEnabled) palette.amber.fg else palette.amber.soft,
+                                        contentColor = if (state.readiness.torchEnabled) PureWhite else palette.amber.fg
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
                                         .testTag("actions_torch_button")
                                 ) {
-                                    Text(if (state.readiness.torchEnabled) "Flashlight: ON" else "Flashlight: OFF", fontWeight = FontWeight.SemiBold)
+                                    Text(if (state.readiness.torchEnabled) "Flashlight: ON" else "Flashlight: OFF", fontWeight = FontWeight.Bold)
                                 }
 
                                 if (state.readiness.finderRingActive) {
                                     Button(
                                         onClick = onStopFinderRing,
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.buttonColors(containerColor = palette.danger, contentColor = PureWhite),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text("Stop Ringing", fontWeight = FontWeight.SemiBold)
+                                        Text("Stop Ringing", fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -285,16 +288,16 @@ fun ControlsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(macro.title, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                                        Text(macro.title, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                         Text(macro.subtitle, color = palette.inkMuted, fontSize = 12.sp)
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
                                     OutlinedButton(
                                         onClick = { onRunMacro(macro.id) },
                                         shape = RoundedCornerShape(10.dp),
-                                        border = BorderStroke(1.dp, palette.border)
+                                        border = BorderStroke(1.dp, palette.violet.fg.copy(alpha = 0.35f))
                                     ) {
-                                        Text("Run", color = palette.accent, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("Run", color = palette.violet.fg, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                                 if (idx < state.macros.lastIndex) {
@@ -311,8 +314,9 @@ fun ControlsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Shared Clipboard")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -324,12 +328,12 @@ fun ControlsScreen(
                                 value = clipboardDraft,
                                 onValueChange = { clipboardDraft = it },
                                 placeholder = { Text("Paste text or URL to push to laptop...", color = palette.inkMuted) },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = palette.accent,
                                     unfocusedBorderColor = palette.border,
-                                    focusedContainerColor = palette.canvas,
-                                    unfocusedContainerColor = palette.canvas,
+                                    focusedContainerColor = palette.surfaceSubtle,
+                                    unfocusedContainerColor = palette.surfaceSubtle,
                                     focusedTextColor = palette.ink,
                                     unfocusedTextColor = palette.ink
                                 ),
@@ -342,11 +346,11 @@ fun ControlsScreen(
                                         clipboardDraft = ""
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.accentOn),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(44.dp)
+                                    .height(46.dp)
                             ) {
                                 Text("Sync to Shared Clipboard", fontWeight = FontWeight.SemiBold)
                             }
@@ -354,13 +358,12 @@ fun ControlsScreen(
                             state.clipboardHistory.take(4).forEach { entry ->
                                 Surface(
                                     onClick = { onCopyClipboard(entry.text) },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = palette.canvas,
-                                    border = BorderStroke(1.dp, palette.border),
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = palette.surfaceSubtle,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(entry.source.uppercase(), color = palette.accent, fontFamily = JetBrainsMonoFontFamily, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(entry.source.uppercase(), color = palette.teal.fg, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         Text(entry.text, color = palette.ink, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }

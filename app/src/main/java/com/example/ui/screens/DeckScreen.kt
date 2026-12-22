@@ -148,7 +148,7 @@ fun DeckScreen(
             contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Precision Minimal Top Header
+            // Clean Minimal Top Header
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -169,27 +169,26 @@ fun DeckScreen(
                                 tint = palette.ink
                             )
                         }
-                        DeckLinkBrandMark(size = 28.dp)
+                        DeckLinkBrandMark(size = 30.dp)
                         Text(
                             text = "DeckLink",
                             color = palette.ink,
                             fontFamily = SpaceGroteskFontFamily,
-                            fontSize = 18.sp,
+                            fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = (-0.4).sp
                         )
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = palette.surfaceSubtle,
-                            border = BorderStroke(1.dp, palette.border)
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (hostRunning) palette.liveSoft else palette.surfaceSubtle
                         ) {
                             Text(
                                 text = ":${state.settings.port}",
-                                color = palette.inkMuted,
+                                color = if (hostRunning) palette.live else palette.inkMuted,
                                 fontFamily = JetBrainsMonoFontFamily,
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
                         }
                     }
@@ -204,8 +203,8 @@ fun DeckScreen(
                             Icon(
                                 imageVector = if (audioLive) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                                 contentDescription = "Toggle phone audio to laptop",
-                                tint = if (audioLive) palette.accent else palette.inkMuted,
-                                modifier = Modifier.size(20.dp)
+                                tint = if (audioLive) palette.violet.fg else palette.inkMuted,
+                                modifier = Modifier.size(21.dp)
                             )
                         }
 
@@ -216,8 +215,8 @@ fun DeckScreen(
                             Icon(
                                 imageVector = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                                 contentDescription = "Toggle theme",
-                                tint = palette.inkMuted,
-                                modifier = Modifier.size(20.dp)
+                                tint = if (isDarkTheme) palette.amber.fg else palette.inkSecondary,
+                                modifier = Modifier.size(21.dp)
                             )
                         }
 
@@ -230,7 +229,7 @@ fun DeckScreen(
                                     imageVector = Icons.Outlined.MoreVert,
                                     contentDescription = "More options",
                                     tint = palette.inkSecondary,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(21.dp)
                                 )
                             }
                             DropdownMenu(
@@ -272,13 +271,30 @@ fun DeckScreen(
                 }
             }
 
-            // Hero Host Control Card (Linear / Vercel / Tailscale precision aesthetic)
+            // Hero Host Control Card (Clean white/slate card with soft vibrant status wash)
             item {
-                val glowColor = if (hostRunning) palette.live else palette.accent
+                val heroAccent = if (hostRunning) palette.emerald.fg else palette.blue.fg
+                val heroWash = if (hostRunning) {
+                    listOf(
+                        palette.emerald.fg.copy(alpha = if (palette.isDark) 0.18f else 0.10f),
+                        palette.teal.fg.copy(alpha = if (palette.isDark) 0.08f else 0.04f),
+                        Color.Transparent
+                    )
+                } else {
+                    listOf(
+                        palette.blue.fg.copy(alpha = if (palette.isDark) 0.16f else 0.08f),
+                        palette.sky.fg.copy(alpha = if (palette.isDark) 0.06f else 0.03f),
+                        Color.Transparent
+                    )
+                }
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(22.dp),
                     color = palette.surface,
-                    border = BorderStroke(1.dp, if (hostRunning) palette.live.copy(alpha = 0.35f) else palette.border),
+                    shadowElevation = if (palette.isDark) 0.dp else 2.dp,
+                    border = BorderStroke(
+                        1.dp,
+                        if (hostRunning) palette.emerald.fg.copy(alpha = 0.28f) else palette.border
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -286,18 +302,15 @@ fun DeckScreen(
                             .fillMaxWidth()
                             .drawBehind {
                                 drawRect(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(
-                                            glowColor.copy(alpha = if (palette.isDark) 0.14f else 0.08f),
-                                            Color.Transparent
-                                        ),
-                                        center = Offset(size.width * 0.12f, 0f),
-                                        radius = size.width * 0.85f
+                                    brush = Brush.linearGradient(
+                                        colors = heroWash,
+                                        start = Offset(0f, 0f),
+                                        end = Offset(size.width, size.height * 0.85f)
                                     )
                                 )
                             }
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                            .padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -305,36 +318,44 @@ fun DeckScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (hostRunning) palette.liveSoft else palette.accentSoft
                                 ) {
-                                    StudioLiveDot(active = hostRunning, size = 7.dp)
-                                    Text(
-                                        text = when {
-                                            activeLaptopName != null -> "PAIRED · ${state.telemetry.networkType.uppercase()}"
-                                            hostRunning -> "HOST ONLINE · ${state.telemetry.networkType.uppercase()}"
-                                            else -> "HOST STANDBY"
-                                        },
-                                        color = if (hostRunning) palette.live else palette.inkMuted,
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        letterSpacing = 0.8.sp
-                                    )
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        StudioLiveDot(
+                                            active = hostRunning,
+                                            activeColor = palette.live,
+                                            size = 6.dp
+                                        )
+                                        Text(
+                                            text = when {
+                                                activeLaptopName != null -> "Connected · ${state.telemetry.networkType}"
+                                                hostRunning -> "Online · ${state.telemetry.networkType}"
+                                                else -> "Ready to connect"
+                                            },
+                                            color = heroAccent,
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
-                                Spacer(modifier = Modifier.height(6.dp))
+                                Spacer(modifier = Modifier.height(10.dp))
                                 Text(
-                                    text = activeLaptopName ?: if (hostRunning) "Ready for browser link" else "Local Bridge Offline",
+                                    text = activeLaptopName ?: if (hostRunning) "Ready for browser link" else "Start Local Bridge",
                                     color = palette.ink,
                                     fontFamily = SpaceGroteskFontFamily,
-                                    fontSize = 20.sp,
+                                    fontSize = 21.sp,
                                     fontWeight = FontWeight.Bold,
-                                    letterSpacing = (-0.3).sp,
+                                    letterSpacing = (-0.4).sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(3.dp))
                                 Text(
                                     text = state.serverUrl,
                                     color = palette.inkSecondary,
@@ -343,7 +364,7 @@ fun DeckScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(4.dp))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .clickable(onClick = onCopyUrl)
                                 )
                             }
@@ -352,15 +373,14 @@ fun DeckScreen(
 
                             Surface(
                                 onClick = { if (hostRunning) onStopHost() else onStartHost() },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(14.dp),
                                 color = if (hostRunning) palette.dangerSoft else palette.accent,
-                                border = if (hostRunning) BorderStroke(1.dp, palette.danger.copy(alpha = 0.35f)) else null,
                                 modifier = Modifier
-                                    .height(44.dp)
+                                    .height(46.dp)
                                     .testTag("home_wifi_host_toggle")
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    modifier = Modifier.padding(horizontal = 16.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                                 ) {
@@ -368,53 +388,55 @@ fun DeckScreen(
                                         imageVector = Icons.Outlined.PowerSettingsNew,
                                         contentDescription = if (hostRunning) "Stop host" else "Start host",
                                         tint = if (hostRunning) palette.danger else palette.accentOn,
-                                        modifier = Modifier.size(17.dp)
+                                        modifier = Modifier.size(18.dp)
                                     )
                                     Text(
                                         text = if (hostRunning) "Stop" else "Start",
                                         color = if (hostRunning) palette.danger else palette.accentOn,
-                                        fontSize = 13.sp,
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
                             }
                         }
 
-                        // Compact Tabular Telemetry Strip
+                        // Compact Colorful Summary Strip
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = palette.canvas,
-                            border = BorderStroke(1.dp, palette.border),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (palette.isDark) palette.canvas.copy(alpha = 0.7f) else palette.surfaceSubtle.copy(alpha = 0.85f),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
+                                    .padding(vertical = 11.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 TelemetryMetricCell(
-                                    label = "PAIRING PIN",
+                                    label = "Pairing PIN",
                                     value = formattedPin,
-                                    valueColor = palette.accent,
+                                    valueColor = palette.blue.fg,
+                                    useMonoValue = true,
                                     onClick = onCopyPin,
                                     modifier = Modifier
                                         .weight(1.15f)
                                         .testTag("home_host_status_pill")
                                 )
-                                VerticalDivider(modifier = Modifier.height(26.dp), color = palette.border)
+                                VerticalDivider(modifier = Modifier.height(26.dp), color = palette.borderStrong.copy(alpha = 0.55f))
                                 TelemetryMetricCell(
-                                    label = "BATTERY",
+                                    label = "Battery",
                                     value = "${state.telemetry.batteryPercent}%",
-                                    valueColor = palette.ink,
+                                    valueColor = palette.emerald.fg,
+                                    useMonoValue = false,
                                     onClick = null,
                                     modifier = Modifier.weight(0.9f)
                                 )
-                                VerticalDivider(modifier = Modifier.height(26.dp), color = palette.border)
+                                VerticalDivider(modifier = Modifier.height(26.dp), color = palette.borderStrong.copy(alpha = 0.55f))
                                 TelemetryMetricCell(
-                                    label = "CLIENTS",
+                                    label = "Clients",
                                     value = "${state.sessions.size} paired",
-                                    valueColor = if (state.sessions.isNotEmpty()) palette.live else palette.inkSecondary,
+                                    valueColor = if (state.sessions.isNotEmpty()) palette.violet.fg else palette.inkSecondary,
+                                    useMonoValue = false,
                                     onClick = { activeSheet = HomeSheet.SECURITY_PIN },
                                     modifier = Modifier.weight(0.95f)
                                 )
@@ -424,16 +446,20 @@ fun DeckScreen(
                 }
             }
 
-            // Full-Width Primary Strip: App Streaming
+            // Full-Width Primary Strip: App Streaming (warm orange accent badge)
             item {
                 Surface(
                     onClick = {
                         if (!hostRunning) onStartHost()
                         activeSheet = HomeSheet.APP_STREAMING
                     },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = palette.surface,
-                    border = BorderStroke(1.dp, if (hostRunning) palette.accent.copy(alpha = 0.45f) else palette.border),
+                    shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
+                    border = BorderStroke(
+                        1.dp,
+                        if (hostRunning) palette.orange.fg.copy(alpha = 0.28f) else palette.border
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("tile_app_streaming")
@@ -445,16 +471,16 @@ fun DeckScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = palette.accentSoft,
-                            modifier = Modifier.size(40.dp)
+                            shape = RoundedCornerShape(13.dp),
+                            color = palette.orange.soft,
+                            modifier = Modifier.size(44.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Outlined.Apps,
                                     contentDescription = "App streaming",
-                                    tint = palette.accent,
-                                    modifier = Modifier.size(21.dp)
+                                    tint = palette.orange.fg,
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
@@ -463,35 +489,44 @@ fun DeckScreen(
                             Text(
                                 text = "App Streaming",
                                 color = palette.ink,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = "${state.installedApps.size} installed apps ready to launch from desktop",
                                 color = palette.inkMuted,
-                                fontSize = 12.sp,
+                                fontSize = 12.5.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = palette.inkMuted,
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            color = palette.surfaceSubtle,
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = palette.inkSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
 
             item {
+                Spacer(modifier = Modifier.height(2.dp))
                 StudioSectionHeader(
                     title = "Bridge Controls",
-                    trailing = if (mirrorLive || audioLive) "STREAMING" else "READY"
+                    trailing = if (mirrorLive || audioLive) "Live" else "Ready"
                 )
             }
 
-            // Row 1: Mobile Desktop | Screen Share
+            // Row 1: Mobile Desktop (Blue) | Screen Share (Emerald)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -499,10 +534,11 @@ fun DeckScreen(
                 ) {
                     StudioBentoTile(
                         title = "Mobile Desktop",
-                        meta = if (hostRunning) "HTTP :${state.settings.port}" else "OFFLINE",
+                        meta = if (hostRunning) "Port ${state.settings.port}" else "Offline",
                         icon = Icons.Outlined.DesktopWindows,
                         isActive = hostRunning,
-                        useLiveGreen = true,
+                        accent = palette.blue.fg,
+                        accentSoft = palette.blue.soft,
                         onClick = {
                             if (!hostRunning) onStartHost()
                             activeSheet = HomeSheet.MOBILE_DESKTOP
@@ -514,10 +550,11 @@ fun DeckScreen(
 
                     StudioBentoTile(
                         title = "Screen Share",
-                        meta = if (mirrorLive) "LIVE · ${state.readiness.mirrorRotationDegrees}°" else "TAP TO CAST",
+                        meta = if (mirrorLive) "Live · ${state.readiness.mirrorRotationDegrees}°" else "Tap to cast",
                         icon = Icons.Outlined.CastConnected,
                         isActive = mirrorLive,
-                        useLiveGreen = true,
+                        accent = palette.emerald.fg,
+                        accentSoft = palette.emerald.soft,
                         onClick = {
                             if (mirrorLive) onStopScreenMirror() else onRequestScreenMirror()
                         },
@@ -528,7 +565,7 @@ fun DeckScreen(
                 }
             }
 
-            // Row 2: Phone Audio | Remote Touch
+            // Row 2: Phone Audio (Violet) | Remote Touch (Sky)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -536,10 +573,11 @@ fun DeckScreen(
                 ) {
                     StudioBentoTile(
                         title = "Phone Audio",
-                        meta = if (audioLive) "24 KHZ PCM" else "STANDBY",
+                        meta = if (audioLive) "Streaming PCM" else "Standby",
                         icon = Icons.Outlined.GraphicEq,
                         isActive = audioLive,
-                        useLiveGreen = true,
+                        accent = palette.violet.fg,
+                        accentSoft = palette.violet.soft,
                         onClick = {
                             if (audioLive) onStopAudioForwarding() else onStartAudioForwarding()
                         },
@@ -550,10 +588,11 @@ fun DeckScreen(
 
                     StudioBentoTile(
                         title = "Remote Touch",
-                        meta = if (state.readiness.accessibilityConnected) "ACTIVE" else "SETUP",
+                        meta = if (state.readiness.accessibilityConnected) "Active" else "Setup needed",
                         icon = Icons.Outlined.TouchApp,
                         isActive = state.readiness.accessibilityConnected,
-                        useLiveGreen = false,
+                        accent = palette.sky.fg,
+                        accentSoft = palette.sky.soft,
                         onClick = onOpenActions,
                         modifier = Modifier
                             .weight(1f)
@@ -562,7 +601,7 @@ fun DeckScreen(
                 }
             }
 
-            // Row 3: Security & PIN | Display & Control
+            // Row 3: Security & PIN (Rose) | Display & Rotate (Amber)
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -570,10 +609,11 @@ fun DeckScreen(
                 ) {
                     StudioBentoTile(
                         title = "Security & PIN",
-                        meta = if (state.sessions.isNotEmpty()) "${state.sessions.size} ACTIVE" else "PIN LOCKED",
+                        meta = if (state.sessions.isNotEmpty()) "${state.sessions.size} active" else "PIN protected",
                         icon = Icons.Outlined.Lock,
                         isActive = state.sessions.isNotEmpty(),
-                        useLiveGreen = false,
+                        accent = palette.rose.fg,
+                        accentSoft = palette.rose.soft,
                         onClick = { activeSheet = HomeSheet.SECURITY_PIN },
                         modifier = Modifier
                             .weight(1f)
@@ -585,7 +625,8 @@ fun DeckScreen(
                         meta = "${state.readiness.mirrorRotationDegrees}° · ${state.settings.mirrorFps} FPS",
                         icon = Icons.Outlined.ScreenRotationAlt,
                         isActive = state.readiness.mirrorRotationDegrees != 0,
-                        useLiveGreen = false,
+                        accent = palette.amber.fg,
+                        accentSoft = palette.amber.soft,
                         onClick = { activeSheet = HomeSheet.DISPLAY_CONTROL },
                         modifier = Modifier
                             .weight(1f)
@@ -650,6 +691,7 @@ private fun TelemetryMetricCell(
     label: String,
     value: String,
     valueColor: Color,
+    useMonoValue: Boolean,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
@@ -663,17 +705,15 @@ private fun TelemetryMetricCell(
         Text(
             text = label,
             color = palette.inkMuted,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 9.5.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = 0.8.sp
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
             text = value,
             color = valueColor,
-            fontFamily = JetBrainsMonoFontFamily,
-            fontSize = 13.sp,
+            fontFamily = if (useMonoValue) JetBrainsMonoFontFamily else com.example.ui.theme.PlusJakartaFontFamily,
+            fontSize = 13.5.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1
         )
@@ -686,28 +726,28 @@ private fun StudioBentoTile(
     meta: String,
     icon: ImageVector,
     isActive: Boolean,
-    useLiveGreen: Boolean,
+    accent: Color,
+    accentSoft: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = DeckLinkTokens.palette
-    val activeTint = if (useLiveGreen) palette.live else palette.accent
-    val activeSoft = if (useLiveGreen) palette.liveSoft else palette.accentSoft
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = palette.surface,
+        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
         border = BorderStroke(
             width = 1.dp,
-            color = if (isActive) activeTint.copy(alpha = 0.45f) else palette.border
+            color = if (isActive) accent.copy(alpha = 0.42f) else palette.border
         ),
-        modifier = modifier.height(114.dp)
+        modifier = modifier.height(118.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(14.dp),
+                .padding(15.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
@@ -716,16 +756,16 @@ private fun StudioBentoTile(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (isActive) activeSoft else palette.surfaceSubtle,
-                    modifier = Modifier.size(36.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isActive) accent else accentSoft,
+                    modifier = Modifier.size(40.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = icon,
                             contentDescription = title,
-                            tint = if (isActive) activeTint else palette.inkSecondary,
-                            modifier = Modifier.size(19.dp)
+                            tint = if (isActive) Color.White else accent,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -734,7 +774,7 @@ private fun StudioBentoTile(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(if (isActive) activeTint else palette.borderStrong)
+                        .background(if (isActive) accent else palette.borderStrong.copy(alpha = 0.6f))
                 )
             }
 
@@ -742,17 +782,16 @@ private fun StudioBentoTile(
                 Text(
                     text = title,
                     color = palette.ink,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.5.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = meta,
-                    color = if (isActive) activeTint else palette.inkMuted,
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.5.sp,
+                    color = if (isActive) accent else palette.inkMuted,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -957,7 +996,7 @@ private fun MobileDesktopSheetContent(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (state.readiness.serverRunning) palette.danger else palette.accent,
-                    contentColor = PureWhite
+                    contentColor = palette.accentOn
                 ),
                 modifier = Modifier
                     .weight(1f)
@@ -1157,7 +1196,7 @@ private fun DisplayControlSheetContent(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (state.readiness.screenMirrorActive) palette.danger else palette.accent,
-                contentColor = PureWhite
+                contentColor = palette.accentOn
             ),
             modifier = Modifier
                 .fillMaxWidth()

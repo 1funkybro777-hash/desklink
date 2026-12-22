@@ -265,25 +265,29 @@ fun DeckLinkApp(
                                 startHostWithPermissionCheck()
                             }
                         },
-                        shape = RoundedCornerShape(14.dp),
-                        color = palette.surfaceElevated,
-                        border = BorderStroke(1.dp, palette.border),
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (state.readiness.serverRunning) palette.liveSoft else palette.accentSoft,
+                        border = BorderStroke(
+                            1.dp,
+                            if (state.readiness.serverRunning) palette.live.copy(alpha = 0.22f)
+                            else palette.accent.copy(alpha = 0.16f)
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("drawer_header_host")
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(14.dp)
                         ) {
-                            DeckLinkBrandMark(size = 40.dp)
+                            DeckLinkBrandMark(size = 42.dp)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "DeckLink",
                                     color = palette.ink,
                                     fontFamily = SpaceGroteskFontFamily,
-                                    fontSize = 17.sp,
+                                    fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold
                                 )
                                 Row(
@@ -293,13 +297,12 @@ fun DeckLinkApp(
                                     StudioLiveDot(active = state.readiness.serverRunning, size = 6.dp)
                                     Text(
                                         text = if (state.readiness.serverRunning) {
-                                            "ONLINE · :${state.settings.port}"
+                                            "Online · :${state.settings.port}"
                                         } else {
-                                            "TAP TO START"
+                                            "Tap to start host"
                                         },
-                                        color = if (state.readiness.serverRunning) palette.live else palette.inkMuted,
-                                        fontFamily = JetBrainsMonoFontFamily,
-                                        fontSize = 11.sp,
+                                        color = if (state.readiness.serverRunning) palette.live else palette.accent,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                 }
@@ -310,19 +313,19 @@ fun DeckLinkApp(
                     Spacer(modifier = Modifier.height(22.dp))
 
                     Text(
-                        text = "WORKSPACE",
+                        text = "Menu",
                         color = palette.inkMuted,
-                        fontFamily = JetBrainsMonoFontFamily,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.1.sp,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
 
                     DrawerNavRow(
                         icon = Icons.Outlined.Home,
                         label = "Overview",
                         selected = selectedTab == DeckTab.HOME,
+                        accent = palette.blue.fg,
+                        accentSoft = palette.blue.soft,
                         onClick = { navigateFromDrawer(DeckTab.HOME) },
                         testTag = "drawer_nav_home"
                     )
@@ -330,6 +333,8 @@ fun DeckLinkApp(
                         icon = Icons.Outlined.Folder,
                         label = "File Vault",
                         selected = selectedTab == DeckTab.FILES,
+                        accent = palette.orange.fg,
+                        accentSoft = palette.orange.soft,
                         onClick = { navigateFromDrawer(DeckTab.FILES) },
                         testTag = "drawer_nav_files"
                     )
@@ -337,6 +342,8 @@ fun DeckLinkApp(
                         icon = Icons.Outlined.Devices,
                         label = "Pair Devices",
                         selected = selectedTab == DeckTab.ADD_DEVICES,
+                        accent = palette.teal.fg,
+                        accentSoft = palette.teal.soft,
                         onClick = { navigateFromDrawer(DeckTab.ADD_DEVICES) },
                         testTag = "drawer_nav_devices"
                     )
@@ -344,6 +351,8 @@ fun DeckLinkApp(
                         icon = Icons.Outlined.PanTool,
                         label = "Actions & Gestures",
                         selected = selectedTab == DeckTab.ACTIONS,
+                        accent = palette.violet.fg,
+                        accentSoft = palette.violet.soft,
                         onClick = { navigateFromDrawer(DeckTab.ACTIONS) },
                         testTag = "drawer_nav_actions"
                     )
@@ -351,6 +360,8 @@ fun DeckLinkApp(
                         icon = Icons.Outlined.Settings,
                         label = "Settings",
                         selected = selectedTab == DeckTab.SETTINGS,
+                        accent = palette.sky.fg,
+                        accentSoft = palette.sky.soft,
                         onClick = { navigateFromDrawer(DeckTab.SETTINGS) },
                         testTag = "drawer_nav_settings"
                     )
@@ -361,19 +372,22 @@ fun DeckLinkApp(
 
                     DrawerFooterRow(
                         icon = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                        label = if (isDarkTheme) "Switch to Light Mode" else "Switch to Dark Mode",
+                        label = if (isDarkTheme) "Light mode" else "Dark mode",
+                        iconTint = palette.amber.fg,
                         onClick = onToggleTheme,
                         testTag = "drawer_footer_theme"
                     )
                     DrawerFooterRow(
                         icon = Icons.AutoMirrored.Outlined.HelpOutline,
                         label = "Activity & Help",
+                        iconTint = palette.emerald.fg,
                         onClick = { navigateFromDrawer(DeckTab.ACTIVITY) },
                         testTag = "drawer_footer_help"
                     )
                     DrawerFooterRow(
                         icon = Icons.Outlined.Usb,
                         label = "USB ADB Bridge",
+                        iconTint = palette.sky.fg,
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
                             showUsbDialog = true
@@ -382,7 +396,8 @@ fun DeckLinkApp(
                     )
                     DrawerFooterRow(
                         icon = Icons.Outlined.Info,
-                        label = "Device Telemetry",
+                        label = "Device Info",
+                        iconTint = palette.violet.fg,
                         onClick = {
                             coroutineScope.launch { drawerState.close() }
                             showAboutDialog = true
@@ -401,16 +416,16 @@ fun DeckLinkApp(
             snackbarHost = {
                 SnackbarHost(hostState = snackbarHostState) { data ->
                     Surface(
-                        color = palette.surfaceElevated,
-                        shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, palette.borderStrong),
+                        color = if (palette.isDark) palette.surfaceElevated else Color(0xFF0F172A),
+                        shape = RoundedCornerShape(14.dp),
+                        shadowElevation = 6.dp,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Snackbar(
                             snackbarData = data,
                             containerColor = Color.Transparent,
-                            contentColor = palette.ink,
-                            actionColor = palette.accent
+                            contentColor = Color.White,
+                            actionColor = Color(0xFF93C5FD)
                         )
                     }
                 }
@@ -540,16 +555,17 @@ fun DeckLinkApp(
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = palette.surfaceElevated,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Text(
-                    "Device Telemetry",
+                    "Device Info",
                     color = palette.ink,
                     fontFamily = SpaceGroteskFontFamily,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TelemetryKeyVal("Model", state.telemetry.deviceModel)
                     TelemetryKeyVal("Android", state.telemetry.androidVersion)
                     TelemetryKeyVal("LAN IP", state.telemetry.ipAddress)
@@ -570,6 +586,7 @@ fun DeckLinkApp(
         AlertDialog(
             onDismissRequest = { showUsbDialog = false },
             containerColor = palette.surfaceElevated,
+            shape = RoundedCornerShape(22.dp),
             title = {
                 Text(
                     "USB ADB Bridge",
@@ -581,13 +598,13 @@ fun DeckLinkApp(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Connect via USB cable with USB Debugging enabled and execute on your laptop:",
+                        "Connect via USB cable with USB Debugging enabled and run this on your laptop:",
                         color = palette.inkSecondary,
-                        fontSize = 13.sp
+                        fontSize = 13.5.sp
                     )
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = palette.canvas,
+                        shape = RoundedCornerShape(12.dp),
+                        color = palette.surfaceSubtle,
                         border = BorderStroke(1.dp, palette.border)
                     ) {
                         Text(
@@ -645,7 +662,7 @@ private fun TelemetryKeyVal(label: String, value: String) {
 }
 
 /**
- * Precision Floating Studio Bottom Dock with crisp active pill and tactile Pair CTA.
+ * Clean Minimal Floating Bottom Dock with soft elevation, colorful active pill, and vibrant Pair button.
  */
 @Composable
 private fun StudioBottomDock(
@@ -664,8 +681,9 @@ private fun StudioBottomDock(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(24.dp),
             color = palette.surface,
+            shadowElevation = if (palette.isDark) 0.dp else 6.dp,
             border = BorderStroke(1.dp, palette.border),
             modifier = Modifier
                 .fillMaxWidth()
@@ -674,7 +692,7 @@ private fun StudioBottomDock(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -682,6 +700,8 @@ private fun StudioBottomDock(
                     selected = selectedTab == DeckTab.HOME,
                     icon = if (selectedTab == DeckTab.HOME) Icons.Rounded.Home else Icons.Outlined.Home,
                     label = "Overview",
+                    activeColor = palette.blue.fg,
+                    activeSoft = palette.blue.soft,
                     onClick = onSelectHome,
                     modifier = Modifier
                         .weight(1f)
@@ -694,6 +714,8 @@ private fun StudioBottomDock(
                     selected = selectedTab == DeckTab.FILES,
                     icon = if (selectedTab == DeckTab.FILES) Icons.Rounded.Folder else Icons.Outlined.Folder,
                     label = "Vault",
+                    activeColor = palette.orange.fg,
+                    activeSoft = palette.orange.soft,
                     onClick = onSelectFiles,
                     modifier = Modifier
                         .weight(1f)
@@ -704,10 +726,10 @@ private fun StudioBottomDock(
 
                 Surface(
                     onClick = onClickAddDevice,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = palette.accent,
                     modifier = Modifier
-                        .height(48.dp)
+                        .height(46.dp)
                         .testTag("bottom_nav_add_device")
                 ) {
                     Row(
@@ -724,7 +746,7 @@ private fun StudioBottomDock(
                         Text(
                             text = "Pair",
                             color = palette.accentOn,
-                            fontSize = 13.sp,
+                            fontSize = 13.5.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -739,15 +761,17 @@ private fun DockTabButton(
     selected: Boolean,
     icon: ImageVector,
     label: String,
+    activeColor: Color,
+    activeSoft: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = DeckLinkTokens.palette
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
-        color = if (selected) palette.surfaceSubtle else Color.Transparent,
-        modifier = modifier.height(48.dp)
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) activeSoft else Color.Transparent,
+        modifier = modifier.height(46.dp)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp),
@@ -757,15 +781,15 @@ private fun DockTabButton(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (selected) palette.ink else palette.inkMuted,
+                tint = if (selected) activeColor else palette.inkMuted,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(7.dp))
             Text(
                 text = label,
-                color = if (selected) palette.ink else palette.inkMuted,
+                color = if (selected) activeColor else palette.inkMuted,
                 fontSize = 13.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
             )
         }
     }
@@ -776,37 +800,47 @@ private fun DrawerNavRow(
     icon: ImageVector,
     label: String,
     selected: Boolean,
+    accent: Color,
+    accentSoft: Color,
     onClick: () -> Unit,
     testTag: String
 ) {
     val palette = DeckLinkTokens.palette
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) palette.accentSoft else Color.Transparent,
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) accentSoft else Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
+            .padding(vertical = 3.dp)
             .testTag(testTag)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
+                .padding(horizontal = 10.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (selected) palette.accent else palette.inkSecondary,
-                modifier = Modifier.size(19.dp)
-            )
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = if (selected) accent.copy(alpha = 0.14f) else accentSoft,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = label,
-                color = if (selected) palette.accent else palette.ink,
+                color = if (selected) accent else palette.ink,
                 fontSize = 14.sp,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
             )
         }
     }
@@ -816,6 +850,7 @@ private fun DrawerNavRow(
 private fun DrawerFooterRow(
     icon: ImageVector,
     label: String,
+    iconTint: Color,
     onClick: () -> Unit,
     testTag: String
 ) {
@@ -823,23 +858,23 @@ private fun DrawerFooterRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 11.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = palette.inkMuted,
+            tint = iconTint,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = label,
             color = palette.inkSecondary,
-            fontSize = 13.sp,
+            fontSize = 13.5.sp,
             fontWeight = FontWeight.Medium
         )
     }

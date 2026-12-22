@@ -108,19 +108,20 @@ fun ActivityScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     StudioSectionHeader(title = "Quick Start")
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            SetupStepRow("01", "Join the same Wi-Fi on phone and laptop (or use USB ADB Bridge).")
-                            SetupStepRow("02", "Tap Start on Overview to launch the local DeckLink HTTP server.")
-                            SetupStepRow("03", "Open ${state.serverUrl} in your browser and enter the 6-digit PIN.")
-                            SetupStepRow("04", "Toggle Screen Share & Phone Audio to stream display and internal audio.")
+                            SetupStepRow("1", "Join the same Wi-Fi on phone and laptop (or use USB ADB Bridge).", palette.blue.fg, palette.blue.soft)
+                            SetupStepRow("2", "Tap Start on Overview to launch the local DeckLink HTTP server.", palette.emerald.fg, palette.emerald.soft)
+                            SetupStepRow("3", "Open ${state.serverUrl} in your browser and enter the 6-digit PIN.", palette.violet.fg, palette.violet.soft)
+                            SetupStepRow("4", "Toggle Screen Share & Phone Audio to stream display and internal audio.", palette.orange.fg, palette.orange.soft)
                         }
                     }
                 }
@@ -133,15 +134,16 @@ fun ActivityScreen(
             if (state.logs.isEmpty()) {
                 item {
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(20.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = "No remote commands logged yet. Pair a desktop browser to inspect real-time requests.",
                             color = palette.inkMuted,
-                            fontSize = 13.sp,
+                            fontSize = 13.5.sp,
                             modifier = Modifier.padding(18.dp)
                         )
                     }
@@ -154,38 +156,50 @@ fun ActivityScreen(
                         LogStatus.AUTH_FAILED -> palette.danger
                         LogStatus.SYSTEM -> palette.accent
                     }
+                    val statusSoft = when (entry.status) {
+                        LogStatus.ALLOWED -> palette.liveSoft
+                        LogStatus.BLOCKED -> palette.warningSoft
+                        LogStatus.AUTH_FAILED -> palette.dangerSoft
+                        LogStatus.SYSTEM -> palette.accentSoft
+                    }
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = palette.surface,
+                        shadowElevation = if (palette.isDark) 0.dp else 1.dp,
                         border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(entry.action, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                                Text(entry.action, color = palette.ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                 if (entry.detail.isNotBlank()) {
                                     Text(entry.detail, color = palette.inkMuted, fontSize = 12.sp)
                                 }
                             }
                             Spacer(modifier = Modifier.width(10.dp))
-                            Column(horizontalAlignment = Alignment.End) {
+                            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(
                                     text = timeFormatter.format(Date(entry.timestampMs)),
                                     color = palette.inkMuted,
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 10.5.sp
                                 )
-                                Text(
-                                    text = entry.status.name,
-                                    color = statusColor,
-                                    fontFamily = JetBrainsMonoFontFamily,
-                                    fontSize = 10.5.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = statusSoft
+                                ) {
+                                    Text(
+                                        text = entry.status.name.lowercase().replaceFirstChar { it.uppercase() },
+                                        color = statusColor,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -196,23 +210,27 @@ fun ActivityScreen(
 }
 
 @Composable
-private fun SetupStepRow(step: String, text: String) {
+private fun SetupStepRow(
+    step: String,
+    text: String,
+    accent: androidx.compose.ui.graphics.Color,
+    accentSoft: androidx.compose.ui.graphics.Color
+) {
     val palette = DeckLinkTokens.palette
     Row(
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(6.dp),
-            color = palette.accentSoft,
-            modifier = Modifier.size(width = 28.dp, height = 22.dp)
+            shape = RoundedCornerShape(10.dp),
+            color = accentSoft,
+            modifier = Modifier.size(28.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(
                     text = step,
-                    color = palette.accent,
-                    fontFamily = JetBrainsMonoFontFamily,
-                    fontSize = 10.5.sp,
+                    color = accent,
+                    fontSize = 12.5.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -220,8 +238,8 @@ private fun SetupStepRow(step: String, text: String) {
         Text(
             text = text,
             color = palette.inkSecondary,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
+            fontSize = 13.5.sp,
+            lineHeight = 19.sp,
             modifier = Modifier.weight(1f)
         )
     }

@@ -263,6 +263,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.Pin,
                             title = "PIN Guide",
                             subtitle = "Browser setup",
+                            accent = palette.blue.fg,
+                            accentSoft = palette.blue.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 activeSheet = PairingSheetType.PIN_AND_PC
@@ -275,6 +277,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.QrCode2,
                             title = "QR Code",
                             subtitle = "Instant scan",
+                            accent = palette.teal.fg,
+                            accentSoft = palette.teal.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 activeSheet = PairingSheetType.QR_CODE
@@ -287,7 +291,7 @@ fun AddDevicesScreen(
                 }
             }
 
-            // Connection Modes 2x2 Precision Vector Grid
+            // Connection Modes 2x2 Colorful Minimal Grid
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     StudioSectionHeader(title = "Connection Modes")
@@ -300,6 +304,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.LaptopMac,
                             title = "Laptop / PC",
                             subtitle = "Chrome · Edge · Safari",
+                            accent = palette.violet.fg,
+                            accentSoft = palette.violet.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 activeSheet = PairingSheetType.PIN_AND_PC
@@ -313,6 +319,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.TabletMac,
                             title = "Tablet",
                             subtitle = "Scan QR to open",
+                            accent = palette.sky.fg,
+                            accentSoft = palette.sky.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 activeSheet = PairingSheetType.QR_CODE
@@ -331,6 +339,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.CastConnected,
                             title = "Display Mirror",
                             subtitle = "Start MediaProjection",
+                            accent = palette.emerald.fg,
+                            accentSoft = palette.emerald.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 onRequestScreenMirror()
@@ -344,6 +354,8 @@ fun AddDevicesScreen(
                             icon = Icons.Outlined.Usb,
                             title = "USB ADB Bridge",
                             subtitle = "Zero-lag cable mode",
+                            accent = palette.orange.fg,
+                            accentSoft = palette.orange.soft,
                             onClick = {
                                 if (!hostRunning) onStartHost()
                                 activeSheet = PairingSheetType.USB_BRIDGE
@@ -447,7 +459,7 @@ fun AddDevicesScreen(
                         Button(
                             onClick = onCopyPin,
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                            colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.accentOn),
                             modifier = Modifier.weight(1f)
                         ) {
                             Text("Copy PIN")
@@ -500,7 +512,7 @@ fun AddDevicesScreen(
                     Button(
                         onClick = onCopyUrl,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.accentOn),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -541,7 +553,7 @@ fun AddDevicesScreen(
                     Button(
                         onClick = onCopyUsbCommand,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = PureWhite),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.accentOn),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -561,16 +573,19 @@ private fun PairMethodCard(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    accent: androidx.compose.ui.graphics.Color,
+    accentSoft: androidx.compose.ui.graphics.Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val palette = DeckLinkTokens.palette
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = palette.surface,
+        shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
         border = BorderStroke(1.dp, palette.border),
-        modifier = modifier.height(106.dp)
+        modifier = modifier.height(110.dp)
     ) {
         Column(
             modifier = Modifier
@@ -579,21 +594,21 @@ private fun PairMethodCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = palette.surfaceSubtle,
-                modifier = Modifier.size(34.dp)
+                shape = RoundedCornerShape(11.dp),
+                color = accentSoft,
+                modifier = Modifier.size(38.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = icon,
                         contentDescription = title,
-                        tint = palette.accent,
-                        modifier = Modifier.size(18.dp)
+                        tint = accent,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
             Column {
-                Text(title, color = palette.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(title, color = palette.ink, fontSize = 14.5.sp, fontWeight = FontWeight.Bold)
                 Text(subtitle, color = palette.inkMuted, fontSize = 11.5.sp)
             }
         }
